@@ -1456,6 +1456,10 @@ void(float won) QX_DuelEnd =
 		// don't pounce again right away at the new, lower count
 		serverflags = serverflags | QX_DuelDoneBit (QX_RuneCount (serverflags));
 		QX_CenterAll ("YOU LOSE\n\n", qx_hunter_name, " took the rune of episode ", ftos (n));
+		e = spawn ();					// and then: where to get it back
+		e.cnt = n;
+		e.think = QX_RevengeHint;
+		e.nextthink = time + 2;
 		QX_AchRuneLost ();
 		QX_LS ("    RUNE HUNTER ");
 		QX_LS (qx_hunter_name);
@@ -1743,6 +1747,24 @@ float() QX_RevengeRune =
 	return 0;
 };
 
+// the id episode this map belongs to (0 = none of them: start, dm, custom maps)
+float() QX_MapEpisode =
+{
+	if (mapname == "e1m1" || mapname == "e1m2" || mapname == "e1m3" || mapname == "e1m4"
+	 || mapname == "e1m5" || mapname == "e1m6" || mapname == "e1m7" || mapname == "e1m8")
+		return 1;
+	if (mapname == "e2m1" || mapname == "e2m2" || mapname == "e2m3" || mapname == "e2m4"
+	 || mapname == "e2m5" || mapname == "e2m6" || mapname == "e2m7")
+		return 2;
+	if (mapname == "e3m1" || mapname == "e3m2" || mapname == "e3m3" || mapname == "e3m4"
+	 || mapname == "e3m5" || mapname == "e3m6" || mapname == "e3m7")
+		return 3;
+	if (mapname == "e4m1" || mapname == "e4m2" || mapname == "e4m3" || mapname == "e4m4"
+	 || mapname == "e4m5" || mapname == "e4m6" || mapname == "e4m7" || mapname == "e4m8")
+		return 4;
+	return 0;
+};
+
 float(float bit) QX_RuneEpisode =
 {
 	if (bit == 8) return 4;
@@ -1817,12 +1839,25 @@ void() QX_RevengeRoll =
 		return;
 	serverflags = serverflags - (serverflags & 4096);
 	qx_revenge_pending = TRUE;
+	// the episode of the stolen rune, played again: you are on your way to
+	// win it back the long way, no revenge match in here (a challenge instead)
 	if (QX_RevengeRune ())
+	if (QX_RuneEpisode (QX_RevengeRune ()) != QX_MapEpisode ())
 		qx_revenge_mode = 3;
+	else
+		qx_revenge_mode = 4;
 	else
 		qx_revenge_mode = 4;
 	QX_RevengeAsk ();
 	sound (world, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NONE);
+};
+
+// a rune lost (2 s after YOU LOSE, self = a timer): the way to win it back
+void() QX_RevengeHint =
+{
+	QX_CenterAll ("The rune is gone...\nbut you burn for revenge.\n\nPlay another episode, not ", ftos (self.cnt),
+		":\nthe hunter may show up\nfor a REVENGE MATCH", "");
+	remove (self);
 };
 
 // the call, and the question (again while you lie there: PlayerDeathThink)
