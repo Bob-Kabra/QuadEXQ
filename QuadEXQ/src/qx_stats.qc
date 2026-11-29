@@ -448,6 +448,41 @@ float() QX_LoopSpeed =
 	return qx_loopspd;
 };
 
+// The run's score goes with the savegame: these globals are written into
+// every save, so loading one brings back the run as it stood then (score
+// and loop). A save from before this has none of them: the cvars stand.
+float	qx_run_sv;			// qx_run_cur, as this game last had it
+float	qx_run_svloop;		// qx_run_loop, the same
+float	qx_run_svok;		// TRUE = the two above are set (in a save, too)
+
+void() QX_RunSave =
+{
+	qx_run_sv = cvar ("qx_run_cur");
+	qx_run_svloop = cvar ("qx_run_loop");
+	qx_run_svok = TRUE;
+};
+
+// every frame (QX_StartFrame): a loaded save puts its own numbers back
+void() QX_RunSaveSync =
+{
+	if (!qx_newengine || deathmatch || coop)
+		return;
+	if (!qx_run_svok)
+	{	// a new map (or a save from before this): the cvars stand
+		QX_RunSave ();
+		return;
+	}
+	if (qx_run_sv == cvar ("qx_run_cur") && qx_run_svloop == cvar ("qx_run_loop"))
+		return;
+	if (floor (cvar ("scratch3")) & 32)
+	{	// back from an arena (or THE ENDER) by its checkpoint load: keep what was won there
+		QX_RunSave ();
+		return;
+	}
+	cvar_set ("qx_run_cur", ftos (qx_run_sv));		// a save loaded: the run as it was then
+	cvar_set ("qx_run_loop", ftos (qx_run_svloop));
+};
+
 // add to this run's score: TRUE = past the high score
 float(float pts) QX_RunAdd =
 {
@@ -457,6 +492,7 @@ float(float pts) QX_RunAdd =
 		return FALSE;
 	r = cvar ("qx_run_cur") + pts;
 	cvar_set ("qx_run_cur", ftos (r));
+	QX_RunSave ();
 	if (r > cvar ("qx_hiscore"))
 	{
 		cvar_set ("qx_hiscore", ftos (r));
@@ -493,6 +529,7 @@ void() QX_RunStart =
 		cvar_set ("qx_run_cur", "0");
 		cvar_set ("qx_run_loop", "1");
 	}
+	QX_RunSave ();
 };
 
 void() QX_RunLoopTell =

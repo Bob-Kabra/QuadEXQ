@@ -564,6 +564,7 @@ void() QX_StartFrame =
 	QX_SaveGate ();
 
 	QX_MonstersInLiquid ();
+	QX_RunSaveSync ();		// (before QX_DuelThink: it clears scratch3)
 	QX_DuelThink ();
 	QX_EnderThink ();
 
