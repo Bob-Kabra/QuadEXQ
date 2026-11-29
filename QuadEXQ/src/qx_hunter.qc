@@ -669,7 +669,7 @@ void() rh_shot2 =[ $shotatt2, rh_shot3 ] { ai_face (); };
 void() rh_shot3 =[ $shotatt3, rh_shot4 ] { ai_face (); };
 void() rh_shot4 =[ $shotatt4, rh_shot5 ] { ai_face (); QX_HunterRiot (FALSE); };	// .. and barrel 2
 void() rh_shot5 =[ $shotatt5, rh_shot6 ] { ai_face (); };
-void() rh_shot6 =[ $shotatt6, rh_run1  ] { ai_face (); SUB_AttackFinished (1.0 - 0.15 * self.qx_hskill); };
+void() rh_shot6 =[ $shotatt6, rh_run1  ] { ai_face (); SUB_AttackFinished (0.5 - 0.15 * self.qx_hskill); };	// riot gun ready again (Tres: 0.8 s a blast pair)
 
 void() rh_rock1 =[ $rockatt1, rh_rock2 ] { ai_face ();
 	// K4B: mostly grenades, a rocket now and then (always past 1300)
@@ -692,7 +692,7 @@ void() rh_rock6 =[ $rockatt6, rh_run1  ] { ai_face ();
 	if (self.weapon == IT_GRENADE_LAUNCHER)
 		SUB_AttackFinished (0.75);		// K4B lobs them often
 	else
-		SUB_AttackFinished (1.3 - 0.25 * self.qx_hskill);
+		SUB_AttackFinished (0.5 - 0.15 * self.qx_hskill);	// Tres: a rocket every 0.8 s, like yours
 };
 
 // G: super nailgun, a 0.8 s burst

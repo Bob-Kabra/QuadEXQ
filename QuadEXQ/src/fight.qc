@@ -92,6 +92,17 @@ float() CheckAttack =
 		
 	if (time < self.attack_finished)
 		return FALSE;
+
+	// QuadEXQ: the Rune Hunter shoots like a player -- whenever it has a clear
+	// shot and its gun is ready (not the monsters' dice roll), far off too
+	if (self.classname == "monster_runehunter")
+	{
+		if (enemy_range == RANGE_FAR)
+		if (random () < 0.5)
+			return FALSE;
+		self.th_missile ();
+		return TRUE;
+	}
 		
 	if (enemy_range == RANGE_FAR)
 		return FALSE;
