@@ -187,6 +187,21 @@ void() QX_HunterShotgun =
 	FireBullets (14, dir, '0.14 0.08 0');
 };
 
+// every hunter: your riot gun, both barrels (two blasts, like W_FireRC:
+// QX_SSG_PELLETS each, the same wide spread, its own boom on the first)
+void(float first) QX_HunterRiot =
+{
+	local vector dir;
+
+	QX_HunterFaceEnemy ();
+	makevectors (self.v_angle);
+	dir = v_forward;
+	if (first)
+		sound (self, CHAN_WEAPON, "weapons/rshotgn.wav", 1, ATTN_NORM);
+	self.effects = self.effects | EF_MUZZLEFLASH;
+	FireBullets (QX_SSG_PELLETS, dir, '0.20 0.15 0');
+};
+
 // K4B: a ballistic lead shot. Grenades fly 600 u/s flat and fall at
 // sv_gravity, so solve for the launch that lands where you'll be.
 void() QX_HunterGrenadeExplode =
@@ -609,10 +624,10 @@ void() rh_run4 =[ $rockrun4, rh_run5 ] { QX_HunterRunCheck (); ai_run (24); };
 void() rh_run5 =[ $rockrun5, rh_run6 ] { ai_run (24); };
 void() rh_run6 =[ $rockrun6, rh_run1 ] { ai_run (24); };
 
-void() rh_shot1 =[ $shotatt1, rh_shot2 ] { ai_face (); self.weapon = IT_SUPER_SHOTGUN; QX_HunterShotgun (); };
+void() rh_shot1 =[ $shotatt1, rh_shot2 ] { ai_face (); self.weapon = IT_SUPER_SHOTGUN; QX_HunterRiot (TRUE); };	// riot gun: barrel 1
 void() rh_shot2 =[ $shotatt2, rh_shot3 ] { ai_face (); };
-void() rh_shot3 =[ $shotatt3, rh_shot4 ] { ai_face (); if (self.netname == "K4B") QX_HunterShotgun (); };	// K4B: a double tap
-void() rh_shot4 =[ $shotatt4, rh_shot5 ] { ai_face (); };
+void() rh_shot3 =[ $shotatt3, rh_shot4 ] { ai_face (); };
+void() rh_shot4 =[ $shotatt4, rh_shot5 ] { ai_face (); QX_HunterRiot (FALSE); };	// .. and barrel 2
 void() rh_shot5 =[ $shotatt5, rh_shot6 ] { ai_face (); };
 void() rh_shot6 =[ $shotatt6, rh_run1  ] { ai_face (); SUB_AttackFinished (1.0 - 0.15 * self.qx_hskill); };
 
