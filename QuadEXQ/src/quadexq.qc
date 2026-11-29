@@ -241,6 +241,7 @@ void() QX_WorldSpawn =
 	precache_model ("progs/g_rock2.mdl");
 	precache_model ("progs/g_nail2.mdl");
 	precache_model ("progs/g_light.mdl");
+	precache_model ("progs/cymissile.mdl");		// Tres's green rockets
 	precache_model ("maps/b_bh25.bsp");
 	precache_sound ("items/health1.wav");
 	precache_sound ("weapons/pkup.wav");

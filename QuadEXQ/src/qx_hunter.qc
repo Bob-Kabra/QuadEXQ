@@ -308,7 +308,13 @@ void() QX_HunterRocket =
 	missile.touch = T_MissileTouch;
 	missile.nextthink = time + 5;
 	missile.think = SUB_Remove;
-	setmodel (missile, "progs/missile.mdl");
+	if (self.netname == "Tres")
+	{	// Tres: the Cyber Delta's green rockets -- the Golden Left Hand can't swat them
+		missile.qx_nodeflect = TRUE;
+		setmodel (missile, "progs/cymissile.mdl");
+	}
+	else
+		setmodel (missile, "progs/missile.mdl");
 	setsize (missile, '0 0 0', '0 0 0');
 	setorigin (missile, self.origin + v_forward * 8 + '0 0 16');
 };
