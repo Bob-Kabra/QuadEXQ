@@ -1263,6 +1263,34 @@ void(entity p) QX_DuelKit =
 	W_SetCurrentAmmo ();
 };
 
+void() QX_DuelQuadIn =
+{
+	self.model = self.mdl;
+	PlaceItem ();
+	if (self.model != "")
+		sound (self, CHAN_VOICE, "items/itembk2.wav", 1, ATTN_NORM);
+};
+
+// no Quad for the first minute of a duel: it comes in later (as in deathmatch)
+void() QX_DuelQuadLater =
+{
+	local entity e;
+
+	e = find (world, classname, "item_artifact_super_damage");
+	while (e)
+	{
+		if (e.model != "")
+		{	// (a practice duel's own, just spawned, may not be placed yet: QX_DuelQuadIn does it)
+			e.mdl = e.model;
+			e.model = string_null;
+			e.solid = SOLID_NOT;
+			e.think = QX_DuelQuadIn;
+			e.nextthink = time + QX_DUEL_QUAD_WAIT;
+		}
+		e = find (e, classname, "item_artifact_super_damage");
+	}
+};
+
 void() QX_DuelStart =
 {
 	local entity p, oself;
@@ -1301,6 +1329,7 @@ void() QX_DuelStart =
 		QX_ArenaItems ();		// the arena's own pickups respawn as in deathmatch
 	else
 		QX_DuelArmorSpawn ();
+	QX_DuelQuadLater ();
 	QX_PlayTrack (QX_BOSS_MUSIC_TRACK);
 	if (qx_duel_bonus)
 		qx_cprint8 (p, "Welcome to EXQ Arena!!\n\n!! ARENA CHALLENGE !!\n\n", qx_hunter_name, " wants a fight\nnothing to lose\n\narena: ", mapname, "\n", world.message, "\n\nfirst to 10 frags", "");

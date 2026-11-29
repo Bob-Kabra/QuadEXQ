@@ -350,6 +350,7 @@ float	QX_VORELORD_CHANCE	= 0.25;	// a Vore is a Vore Lord this often
 // hit knocks it down, and it gets back up. Swats your rockets and grenades
 // back with its own Golden Left Hand, and its sword (or a jet charge) takes
 // your Quad.
+float	QX_DUEL_QUAD_WAIT	= 60;	// a duel's Quad shows up this long after the start
 float	QX_STALKER_CHANCE	= 0.5;	// a Quad you pick up calls the Stalker this often (one at a time)
 float	QX_STALKER_HP		= 360;	// x your damage growth: a Quad rocket's worth, more or less
 float	QX_STALKER_DOWN		= 0.25;	// a hit this much of its health knocks it down
