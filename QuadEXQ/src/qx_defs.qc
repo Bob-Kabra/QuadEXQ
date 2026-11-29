@@ -313,6 +313,9 @@ void() QX_ArenaInit;
 void() QX_ArenaPractice;
 float	qx_revenge_pending;		// died while the hunter holds a rune: revenge match on respawn
 void() QX_RevengeGo;
+void() QX_RevengeDecline;	// jump, not fire, after the call: no arena this time
+void() QX_RevengeAsk;		// the call on screen (again every 1.5 s while you lie there)
+float	qx_revenge_ask;		// when to put it up again
 .vector	qx_safe_org;		// last safe footing on this map (revenge / challenge comes back here)
 .vector	qx_safe_ang;
 .float	qx_safe_next;

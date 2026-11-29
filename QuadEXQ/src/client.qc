@@ -770,6 +770,10 @@ void() PlayerDeathThink =
 			self.velocity = forward * normalize(self.velocity);
 	}
 
+	if (qx_revenge_pending)		// QuadEXQ: keep the arena call on screen
+	if (time > qx_revenge_ask)
+		QX_RevengeAsk ();
+
 // wait for all buttons released
 	if (self.deadflag == DEAD_DEAD)
 	{
@@ -782,6 +786,11 @@ void() PlayerDeathThink =
 // wait for any button down
 	if (!self.button2 && !self.button1 && !self.button0)
 		return;
+
+	// QuadEXQ: an arena call on this death -- fire goes, jump says not now
+	if (qx_revenge_pending)
+	if (self.button2 && !self.button0)
+		QX_RevengeDecline ();
 
 	self.button0 = 0;
 	self.button1 = 0;

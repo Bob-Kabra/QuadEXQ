@@ -1818,17 +1818,22 @@ void() QX_RevengeRoll =
 	serverflags = serverflags - (serverflags & 4096);
 	qx_revenge_pending = TRUE;
 	if (QX_RevengeRune ())
-	{
 		qx_revenge_mode = 3;
-		QX_Center (self, "!! REVENGE MATCH !!\n\nthe RUNE HUNTER has your rune\nof episode ",
-			ftos (QX_RuneEpisode (QX_RevengeRune ())), "\n\nrespawn to take it back", "");
-	}
 	else
-	{
 		qx_revenge_mode = 4;
-		QX_Center (self, "!! ARENA CHALLENGE !!\n\nthe RUNE HUNTER wants a fight\nnothing to lose: win and keep\nthe arena weapons", "", "", "");
-	}
+	QX_RevengeAsk ();
 	sound (world, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NONE);
+};
+
+// the call, and the question (again while you lie there: PlayerDeathThink)
+void() QX_RevengeAsk =
+{
+	qx_revenge_ask = time + 1.5;
+	if (qx_revenge_mode == 3)
+		QX_Center (self, "!! REVENGE MATCH !!\n\nthe RUNE HUNTER has your rune\nof episode ",
+			ftos (QX_RuneEpisode (QX_RevengeRune ())), "\n\nFIRE: take it back\nJUMP: not now", "");
+	else
+		QX_Center (self, "!! ARENA CHALLENGE !!\n\nthe RUNE HUNTER wants a fight\nnothing to lose: win and keep\nthe arena weapons", "\n\nFIRE: accept\nJUMP: not now", "", "");
 };
 
 // the dead player stands up again at its last safe footing (on this map),
@@ -1861,6 +1866,24 @@ void() QX_ReviveHere =
 	W_SetCurrentAmmo ();
 	player_stand1 ();
 	self.qx_back_prot = time + 3;
+};
+
+// jump instead of fire on the way back in (PlayerDeathThink, self = the dead
+// player): no arena this time, the checkpoint as usual
+void() QX_RevengeDecline =
+{
+	qx_revenge_pending = FALSE;
+	QX_Center (self, "", "", "", "");
+	if (qx_revenge_mode == 4)
+		sprint (self, "Arena challenge declined\n");
+	else
+		sprint (self, "Revenge match declined: the hunter keeps your rune for now\n");
+	QX_LB ();
+	if (qx_revenge_mode == 4)
+		QX_LS ("    RUNE HUNTER arena challenge declined");
+	else
+		QX_LS ("    RUNE HUNTER revenge match declined");
+	QX_LE ();
 };
 
 // from respawn() instead of the checkpoint (self = the dead player)
