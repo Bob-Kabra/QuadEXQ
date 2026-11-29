@@ -1593,7 +1593,7 @@ vector(entity e) QX_AutoAim =
 		if (t.takedamage != DAMAGE_AIM)
 			ok = FALSE;
 		if (t.classname == "monster_runehunter")	// Tres can't be locked
-		if (t.qx_hskill >= 2)
+		if (t.netname == "Tres")
 			ok = FALSE;
 
 		if (ok)
@@ -3561,7 +3561,7 @@ entity() QX_NailTarget =
 		if (t.health > 0)
 		if (t.takedamage == DAMAGE_AIM)
 		if (t != self.owner)
-		if (!(t.classname == "monster_runehunter" && t.qx_hskill >= 2))
+		if (!(t.classname == "monster_runehunter" && t.netname == "Tres"))	// Tres: no homing on it
 		if ((t.flags & FL_MONSTER) || (deathmatch && (t.flags & FL_CLIENT)))
 		{
 			mid = t.origin + (t.mins + t.maxs) * 0.5;

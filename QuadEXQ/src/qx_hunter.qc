@@ -806,10 +806,12 @@ void() QX_HunterSpawn =
 
 	h = spawn ();
 	h.classname = "monster_runehunter";
-	h.qx_hskill = floor (qx_pskill / 50);		// 0 .. 2
-	if (h.qx_hskill > 2)
-		h.qx_hskill = 2;
 	h.netname = qx_hunter_name;			// picked once per duel
+	// skill goes with the name (it was picked by PlayerSkill / 50 anyway): a
+	// Tres called in by hand (scratch2 3) is the real Tres, not a skill-0 one
+	if (h.netname == "Tres")				h.qx_hskill = 2;
+	else if (h.netname == "K4B" || h.netname == "G")	h.qx_hskill = 1;
+	else							h.qx_hskill = 0;
 	setorigin (h, spot.origin + '0 0 1');
 	h.angles = spot.angles;
 	h.solid = SOLID_SLIDEBOX;
@@ -1197,7 +1199,7 @@ void() QX_DuelStart =
 	QX_LS (" - duel begins   runes ");
 	QX_LN (qx_duel_runes);
 	QX_LS ("   hunter skill ");
-	QX_LN (floor (qx_pskill / 50));
+	QX_LN (qx_hunter.qx_hskill);		// what it really fights at (it goes with the name)
 	QX_LS ("   PlayerSkill ");
 	QX_LN (qx_pskill);
 	QX_LE ();
