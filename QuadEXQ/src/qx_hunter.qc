@@ -1951,7 +1951,9 @@ void() QX_RevengeGo =
 	else
 		QX_LS ("    RUNE HUNTER revenge match called  ");
 	QX_LE ();
-	if (cvar ("qx_arena_ok"))
+	if (qx_revenge_mode == 3)
+		changelevel (QX_RuneArenaPick ());	// your rune at stake: one of QuadEXQ's own arenas, as the real duel
+	else if (cvar ("qx_arena_ok"))
 		localcmd ("qx_arena\n");
 	else
 		changelevel (QX_ArenaPick ());
