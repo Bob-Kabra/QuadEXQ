@@ -1635,12 +1635,30 @@ string() QX_ArenaPick =
 	return "towersp";
 };
 
+// the real duel for your runes is fought in one of QuadEXQ's own arenas
+// (maps/qxa01 .. qxa06 in pak0: no "dm" in the names, so the engine's pick
+// for practice, revenge and arena challenges stays the maps you have)
+string() QX_RuneArenaPick =
+{
+	local float r;
+
+	r = floor (random () * 6);
+	if (r < 1)	return "qxa01";
+	if (r < 2)	return "qxa02";
+	if (r < 3)	return "qxa03";
+	if (r < 4)	return "qxa04";
+	if (r < 5)	return "qxa05";
+	return "qxa06";
+};
+
 void(float mode) QX_ArenaCall =
 {
 	local string nm;
 
 	nm = QX_HunterName (floor (qx_pskill / 50));
-	if (cvar ("qx_arena_ok"))
+	if (mode == 1)
+		qx_arena_map = QX_RuneArenaPick ();	// the real duel: one of QuadEXQ's own arenas (pak0)
+	else if (cvar ("qx_arena_ok"))
 		qx_arena_map = "";			// the engine picks (qx_arena): any dm map you have
 	else
 		qx_arena_map = QX_ArenaPick ();	// older engine: fixed list
