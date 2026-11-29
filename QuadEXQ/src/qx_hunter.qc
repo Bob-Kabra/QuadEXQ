@@ -651,8 +651,10 @@ void() rh_stand5 =[ $stand5, rh_stand1 ] { ai_stand (); };
 void() QX_HunterRunCheck =
 {
 	// always knows where you are during the duel
+	// (or the Jet Knight Stalker, on its feet and after it: QX_ArenaStalker)
 	if (qx_duel)
 	if (self.enemy.health <= 0 || !(self.enemy.flags & FL_CLIENT))
+	if (!(self.enemy.qx_stalker && self.enemy.health > 0 && !self.enemy.qx_stalk_down))
 		QX_HunterAcquire ();
 	QX_HunterJet ();
 };
@@ -2030,6 +2032,132 @@ void() QX_HunterQuadThink =
 	}
 };
 
+// ---------------------------------------------------------------- the Stalker crashes the duel
+// A Quad taken in a duel -- by you or by the hunter -- and the Jet Knight
+// Stalker comes out of a slipgate (one at a time). It goes for both of you,
+// the one with the Quad first, and takes the Quad off whoever it cuts. Its
+// kills count for the other side, as any death in a duel does.
+
+float	qx_arena_stalk_next;	// (QX_ArenaStalker) the next look at whom it is after
+
+// a Quad just taken by e (player or hunter): TRUE once per Quad
+float(entity e) QX_ArenaNewQuad =
+{
+	if (e.health <= 0 || e.super_damage_finished <= time)
+	{
+		e.qx_stalk_qseen = 0;
+		return FALSE;
+	}
+	if (e.qx_stalk_qseen)
+		return FALSE;
+	e.qx_stalk_qseen = 1;
+	return TRUE;
+};
+
+// its slipgate, near q (or else near the other one)
+void(entity q, entity other2) QX_ArenaStalkerCall =
+{
+	local float i;
+	local entity c;
+
+	c = q;
+	i = 0;
+	while (i < 32)
+	{
+		if (i == 16)
+			c = other2;
+		if (c)
+		if (QX_StalkerSpotAt (c, random () * 360, 200 + random () * 300))
+		{
+			QX_StalkerCall (q, qx_stalk_spot, 1 + random ());
+			return;
+		}
+		i = i + 1;
+	}
+	// no room around them: a deathmatch spot, the farthest from q
+	c = find (world, classname, "info_player_deathmatch");
+	other2 = world;
+	while (c)
+	{
+		if (QX_StalkerBoxFree (c.origin + '0 0 2'))
+		if (!other2 || vlen (c.origin - q.origin) > vlen (other2.origin - q.origin))
+			other2 = c;
+		c = find (c, classname, "info_player_deathmatch");
+	}
+	if (other2)
+		QX_StalkerCall (q, other2.origin + '0 0 2', 1 + random ());
+};
+
+void() QX_ArenaStalker =
+{
+	local entity p, h, st, t;
+
+	p = QX_FindLivePlayer ();
+	h = qx_hunter;
+	if (h.health <= 0)
+		h = world;
+	if (p)
+	if (QX_ArenaNewQuad (p))
+	if (!QX_StalkerAround ())
+		QX_ArenaStalkerCall (p, h);
+	if (h)
+	if (QX_ArenaNewQuad (h))
+	if (!QX_StalkerAround ())
+		QX_ArenaStalkerCall (h, p);
+
+	if (time < qx_arena_stalk_next)
+		return;
+	qx_arena_stalk_next = time + 0.5;
+	st = find (world, classname, "monster_knight");
+	while (st)
+	{
+		if (st.qx_stalker)
+		if (st.health > 0)
+			break;
+		st = find (st, classname, "monster_knight");
+	}
+	if (!st)
+		return;
+
+	// whom it is after: the Quad first, then whoever it has, else the nearer
+	t = world;
+	if (p)
+	if (p.super_damage_finished > time)
+		t = p;
+	if (!t)
+	if (h)
+	if (h.super_damage_finished > time)
+		t = h;
+	if (!t)
+	if (st.enemy.health > 0)
+	if ((p && st.enemy == p) || (h && st.enemy == h))
+		t = st.enemy;
+	if (!t)
+	{
+		t = p;
+		if (h)
+		if (!p || vlen (h.origin - st.origin) < vlen (p.origin - st.origin))
+			t = h;
+	}
+	if (t)
+	if (t != st.enemy)
+	if (!st.qx_stalk_beam)			// (not while its lightning holds someone)
+	{
+		st.enemy = t;
+		st.goalentity = t;
+	}
+
+	// the hunter fights it back while it's after the hunter, then turns on you again
+	if (h)
+	if (p)
+	if (h.enemy == st)
+	if (st.enemy != h || st.qx_stalk_down)
+	{
+		h.enemy = p;
+		h.goalentity = p;
+	}
+};
+
 // back to start after a duel: don't call the next one on arrival (+64 in
 // scratch3, which survives the level change; read in QX_DuelThink)
 void() QX_SkipNextCall =
@@ -2231,6 +2359,7 @@ void() QX_DuelThink =
 	{
 		QX_DuelArmorThink ();
 		QX_HunterQuadThink ();
+		QX_ArenaStalker ();
 		return;
 	}
 	if (qx_arena_go)

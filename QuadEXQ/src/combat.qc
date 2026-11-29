@@ -180,7 +180,7 @@ void(entity targ, entity inflictor, entity attacker, float damage) T_Damage=
 	if (inflictor == attacker)
 	if (!attacker.qx_stalk_beam)		// (the sword or the jet, not its beam)
 	if (targ.super_damage_finished > time)
-	if (targ.flags & FL_CLIENT)
+	if (targ.flags & FL_CLIENT || targ.classname == "monster_runehunter")	// (the hunter's, in a duel, too)
 		QX_StalkerSteal (attacker, targ);
 
 // save damage based on the target's armor level

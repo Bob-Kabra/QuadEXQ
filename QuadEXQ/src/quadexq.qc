@@ -2612,10 +2612,12 @@ void() QX_StalkerQuadCheck =
 		self.qx_stalk_qseen = 0;
 		return;
 	}
+	if (qx_duel)
+		return;				// (a duel's Quad: QX_ArenaStalker calls it every time)
 	if (self.qx_stalk_qseen)
 		return;
 	self.qx_stalk_qseen = 1;		// this Quad has had its roll
-	if (deathmatch || coop || qx_arena || qx_duel || self.health <= 0)
+	if (deathmatch || coop || qx_arena || self.health <= 0)
 		return;
 	if (random () >= QX_STALKER_CHANCE)
 		return;
@@ -2977,6 +2979,8 @@ void(entity st, entity p) QX_StalkerSteal =
 	st.effects = st.effects | EF_BRIGHTLIGHT;
 	sound (st, CHAN_ITEM, "items/damage.wav", 1, ATTN_NONE);
 	QX_Center (p, "THE STALKER TOOK YOUR QUAD!", "", "", "");
+	if (!(p.flags & FL_CLIENT))
+		QX_MsgAll ("The Stalker took ", p.netname, "'s Quad!\n", "");
 };
 
 void() QX_ReviveThink =
