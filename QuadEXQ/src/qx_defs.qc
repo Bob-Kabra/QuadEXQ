@@ -22,6 +22,7 @@ float(float ps) QX_ExqSkillFor;
 .float	qx_seek_until;
 .float	qx_seek_next;
 float() QX_HunterItems;			// already in total_monsters
+float() QX_HunterPortal;		// the Rune Hunter takes a teleporter to follow you
 float	qx_skill_deaths;		// qx_mapdeaths when it was last worked out
 float	QX_BASE_SKILL		= 1;	// EXQ's own skill-based behaviour is frozen at Normal
 float	QX_START_PER_SKILL	= 20;	// starting PlayerSkill = menu skill x this (E0 N20 H40 NM60)

@@ -804,6 +804,72 @@ void() rh_die =
 	rh_die1 ();
 };
 
+// ---------------------------------------------------------------- teleporters
+// You went up (or down) a level the hunter can't walk to: it heads for a
+// teleporter on its own level that comes out nearer you, and takes it.
+.entity	qx_portal;
+.float	qx_portal_next;
+
+float() QX_HunterPortal =
+{
+	local entity t, d, best;
+	local vector mid;
+	local float gap, dd, bestd, mine;
+
+	gap = fabs (self.enemy.origin_z - self.origin_z);
+	if (gap < 200)
+	{
+		self.qx_portal = world;
+		return FALSE;
+	}
+	if (time > self.qx_portal_next)
+	{
+		self.qx_portal_next = time + 0.5;
+		mine = vlen (self.enemy.origin - self.origin);
+		best = world;
+		bestd = 100000;
+		t = find (world, classname, "trigger_teleport");
+		while (t)
+		{
+			d = world;
+			if (t.target != "")
+				d = find (world, targetname, t.target);
+			if (d)
+			{
+				mid = (t.absmin + t.absmax) * 0.5;
+				if (fabs (mid_z - self.origin_z) < 96)				// on its own level
+				if (fabs (d.origin_z - self.enemy.origin_z) < gap - 128)	// comes out on yours
+				if (vlen (d.origin - self.enemy.origin) < mine * 0.7)	// and nearer you
+				{
+					dd = vlen (mid - self.origin);
+					if (dd < bestd)
+					{
+						bestd = dd;
+						best = t;
+					}
+				}
+			}
+			t = find (t, classname, "trigger_teleport");
+		}
+		self.qx_portal = best;
+	}
+	if (!self.qx_portal)
+		return FALSE;
+
+	// run for it, still shooting when it can
+	mid = (self.qx_portal.absmin + self.qx_portal.absmax) * 0.5;
+	self.ideal_yaw = vectoyaw (mid - self.origin);
+	ChangeYaw ();
+	if (!walkmove (self.ideal_yaw, movedist * 1.2))
+	if (!walkmove (self.ideal_yaw + 45, movedist))
+		walkmove (self.ideal_yaw - 45, movedist);
+	if (time > self.attack_finished)
+	if (visible (self.enemy))
+	if (random () < 0.2)
+		self.th_missile ();
+	return TRUE;
+};
+
 // ---------------------------------------------------------------- spawning
 
 // the spawn spot farthest from the player

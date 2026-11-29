@@ -2347,6 +2347,9 @@ float() QX_AIRun =
 	if (self.classname == "monster_runehunter")
 	if (QX_HunterItems ())		// running for health / armor
 		return TRUE;
+	if (self.classname == "monster_runehunter")
+	if (QX_HunterPortal ())		// you're on another level: a teleporter there
+		return TRUE;
 
 	if (self.qx_elite)
 	if (self.classname != "monster_runehunter")	// the hunter has its own fire rates
