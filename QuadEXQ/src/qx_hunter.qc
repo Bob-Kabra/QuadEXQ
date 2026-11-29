@@ -379,10 +379,33 @@ void() QX_HunterJetTrail =
 	self.nextthink = time + 0.05;
 };
 
+// would a hop along dir land on something solid (not a drop, not lava)?
+// checked at the middle and the end of the flight (~1 s, ~500 u at max)
+float(vector dir, float dist) QX_HunterJetSafe =
+{
+	local vector p;
+	local float f;
+
+	f = 0.5;
+	while (f <= 1)
+	{
+		p = self.origin + dir * (dist * f);
+		traceline (p + '0 0 40', p - '0 0 160', TRUE, self);
+		if (trace_fraction == 1)
+			return FALSE;			// nothing under it: an edge
+		if (pointcontents (trace_endpos + '0 0 2') == CONTENT_LAVA)
+			return FALSE;
+		f = f + 0.5;
+	}
+	return TRUE;
+};
+
+// Tres: the jetpack, maxed out. Hops all the time, and at once when you
+// open fire -- but never off an edge or into lava.
 void() QX_HunterJet =
 {
 	local entity t;
-	local vector side;
+	local vector side, fwd;
 	local float d;
 
 	if (self.netname != "Tres")
@@ -393,20 +416,31 @@ void() QX_HunterJet =
 		return;
 	if (self.enemy.health <= 0 || !visible (self.enemy))
 		return;
-	self.qx_jet_next = time + 0.4;
-	if (random () > 0.3)
+	self.qx_jet_next = time + 0.15;
+	if (!self.enemy.button0)			// you're shooting: dodge now
+	if (random () > 0.45)
 		return;
-	self.qx_jet_next = time + 2.5 + random () * 2;
 
 	makevectors (self.angles);
+	fwd = v_forward;
+	fwd_z = 0;
 	side = v_right;
 	if (random () < 0.5)
 		side = '0 0 0' - side;
 	d = vlen (self.enemy.origin - self.origin);
-	if (d > 600)		side = side + v_forward * 0.6;	// close in
-	else if (d < 250)	side = side - v_forward * 0.6;	// back off
+	if (d > 600)		side = side + fwd * 0.6;	// close in
+	else if (d < 250)	side = side - fwd * 0.6;	// back off
 	side_z = 0;
-	self.velocity = normalize (side) * 380 + '0 0 430';
+	side = normalize (side);
+	if (!QX_HunterJetSafe (side, 500))
+	{
+		side_x = 0 - side_x;			// the other way
+		side_y = 0 - side_y;
+		if (!QX_HunterJetSafe (side, 500))
+			return;				// nowhere safe to go: stay put
+	}
+	self.qx_jet_next = time + 0.9 + random () * 0.5;
+	self.velocity = side * 460 + '0 0 430';
 	self.flags = self.flags - (self.flags & FL_ONGROUND);
 	setorigin (self, self.origin + '0 0 2');
 	sound (self, CHAN_BODY, "player/plyrjmp8.wav", 1, ATTN_NORM);
