@@ -1,5 +1,5 @@
 ==============================================================================
-  QuadEXQ  v1.20
+  QuadEXQ  v1.30
   "The harder you fight, the slower the world gets.
    The better you play, the smarter they get."
 ==============================================================================
@@ -53,6 +53,8 @@ fork), which adds the HUD, music switching, checkpoints and more.
       QuadEXQ\           <- this mod
         progs.dat
         maps\towersp.bsp       <- a Rune Hunter arena (included)
+        (pak0.pak holds QX Abyss 01-06, maps qxa01-qxa06: the arenas
+         where your runes are at stake)
         (the EXQ data: pak / progs / sound, etc.)
         music\track01.mp3       <- boss music (included)
         music\track02.mp3 ...   <- map music (optional: your own or
@@ -213,7 +215,13 @@ fork), which adds the HUD, music switching, checkpoints and more.
     Three seconds later you are both taken to an arena for a deathmatch
     duel, first to 10 frags, and back to start when it's over, win or
     lose.
-      - The arena is picked at random from every map you have with "dm"
+      - The duel for your runes (and a revenge match, below) is fought in
+        QuadEXQ's own arenas: QX Abyss 01-06 (qxa01-qxa06, in pak0.pak),
+        decks hanging over a 3900-unit drop -- off the edge and you go to
+        bits at the bottom. Two levels, joined by teleporters, with the
+        megahealth up top and the Quad down in the middle.
+      - Practice duels and arena challenges are fought on the maps you
+        have: picked at random from every map with "dm"
         in its name (DM1-DM6 from registered Quake, custom DM maps in your
         folders) or named "d" + a number (D1, D12 ...), plus Q1Edge and
         Towersp (The Tower of Nightmare, by Bob Kabura, included in
@@ -247,8 +255,22 @@ fork), which adds the HUD, music switching, checkpoints and more.
         any it walks over. Deny it the megahealth and the red armor!
       - It goes for the Quad too. On Quad it does x4 damage and moves and
         fires 2.5 x as fast (glowing blue) for 30 seconds.
-      - It moves like an elite, uses a super shotgun up close and rockets
-        at range, and better hunters aim tighter and lead their rockets.
+      - The Quad shows up a minute into the duel. Take it -- you or the
+        hunter -- and the Jet Knight Stalker crashes the duel out of a
+        slipgate. It goes for both of you, whoever has the Quad first,
+        and takes the Quad off whoever it cuts. The hunter fights it while
+        it's after the hunter. Killed by it, you give the hunter a frag
+        (and the other way round).
+      - It moves like an elite, uses the riot gun (both barrels, like
+        yours) up close and rockets at range, and better hunters aim
+        tighter and lead their rockets. It fires like a player: whenever
+        it has a clear shot, far off too, and the better hunters reload
+        faster (Tres as fast as you).
+      - Go up or down a level and it takes the nearest teleporter after
+        you.
+      - Tres fires the Cyber Delta's green rockets -- too heavy to swat
+        back -- and his jetpack is maxed out: he dodges all the time, at
+        once when you fire, and never off an edge or into lava.
       - You get an arena kit for the duel: super shotgun, nailgun and
         ammo. Every time you frag the hunter it drops its rocket launcher.
         The kit goes back when the duel ends.
@@ -276,8 +298,12 @@ fork), which adds the HUD, music switching, checkpoints and more.
       - Coming back from the duel itself doesn't call the next one.
       - !! REVENGE MATCH !!: while the hunter holds one of your runes,
         each death has a 20% chance of a revenge match instead of the
-        checkpoint. You go to an arena with nothing to lose; win and the
-        rune is yours again. Either way you come back to where you died
+        checkpoint. You go to a QX Abyss arena with nothing to lose; win
+        and the rune is yours again.
+        Not in the episode of the stolen rune, though: playing it again,
+        you are winning the rune back the long way (and its sigil takes it
+        off the hunter). Lose a rune and you're told so: play another
+        episode for a chance at revenge. Either way you come back to where you died
         (the last safe spot you stood on), with 100 health and 3 seconds
         of safety. (QuadEXQ engine.)
       - !! ARENA CHALLENGE !!: when it holds none of your runes, each death
@@ -285,6 +311,8 @@ fork), which adds the HUD, music switching, checkpoints and more.
         and a win lets you keep the weapons you had in the arena (with
         some ammo); the arena scores 1000 (PERFECT 2000-10000). Back to where
         you died afterwards, like a revenge match.
+      - Either call is yours to take: FIRE to go, JUMP for not now (the
+        checkpoint as usual).
       - !! DELTA TEAM !!: win a revenge match or an arena challenge and,
         back on the map, three allies come to help for the rest of that
         map. They fight like the Rune Hunter (Delta 1 super nailgun,
@@ -515,6 +543,9 @@ fork), which adds the HUD, music switching, checkpoints and more.
     the high score to beat. Every map also keeps its own best
     (quadexq_scores.txt). The map report says RUN SCORE / HIGH SCORE /
     map best, and NEW HIGH SCORE! or MAP BEST! in gold when you set one.
+    The run's score and loop go with your savegames: load one and the run
+    is as it stood then (saves from before v1.30 keep the current one).
+    The high score stays, whatever you load.
 
   Fastest clear (QuadEXQ engine):
     Every map also keeps its fastest clear, by the map's own clock (the
@@ -755,6 +786,25 @@ fork), which adds the HUD, music switching, checkpoints and more.
 ==============================================================================
  13. Version history
 ==============================================================================
+
+  v1.30
+    - QX Abyss 01-06 (qxa01-qxa06, in pak0.pak): QuadEXQ's own arenas,
+      made with a random arena generator. The duel for your runes and the
+      revenge match are fought there; practice duels and arena challenges
+      still go to the dm maps you have.
+    - The Rune Hunters get tougher: the riot gun for all of them, firing
+      whenever there's a clear shot, and they follow you through
+      teleporters. Tres: the Cyber Delta's green rockets (no swatting
+      them back), a maxed-out jetpack, and his skill goes with the name.
+      Auto-aim and homing nails skip him.
+    - In a duel the Quad shows up after a minute, and taking it (you or
+      the hunter) brings the Jet Knight Stalker into the fight, after
+      both of you, the Quad first.
+    - Arena calls on death are yours to take: FIRE to go, JUMP for not now.
+    - No revenge match in the episode of the stolen rune (its sigil takes
+      the rune back off the hunter); after a loss, a hint to try another
+      episode.
+    - The run's score and loop go with your savegames.
 
   v1.20
     - The Jet Knight Stalker, the fallen hero: a new look (progs/jks.mdl:
