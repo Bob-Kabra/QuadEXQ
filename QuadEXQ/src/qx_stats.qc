@@ -462,6 +462,17 @@ void() QX_RunSave =
 	qx_run_svok = TRUE;
 };
 
+// a score cvar gone wild (an old test, a version change: minus, or past
+// what a float holds to the point) goes back to 0
+void(string c) QX_ScoreSane =
+{
+	local float v;
+
+	v = cvar (c);
+	if (v < 0 || v > QX_SCORE_SANE)
+		cvar_set (c, "0");
+};
+
 // every frame (QX_StartFrame): a loaded save puts its own numbers back
 void() QX_RunSaveSync =
 {
@@ -469,6 +480,9 @@ void() QX_RunSaveSync =
 		return;
 	if (!qx_run_svok)
 	{	// a new map (or a save from before this): the cvars stand
+		QX_ScoreSane ("qx_run_cur");
+		QX_ScoreSane ("qx_hiscore");
+		QX_ScoreSane ("qx_run_score");
 		QX_RunSave ();
 		return;
 	}

@@ -341,6 +341,7 @@ float	QX_HUNTER_QUAD_TEMPO	= 2.5;	// a Rune Hunter on Quad moves and fires this 
 .float	qx_tempo0;			// the hunter's own tempo (without the Quad)
 float	QX_VORE_DEFLECT_RANGE	= 180;	// a Vore Lord swats your rockets / grenades / nails back from this close
 float	QX_VORELORD_CHANCE	= 0.25;	// a Vore is a Vore Lord this often
+float	QX_SCORE_SANE		= 100000000;	// a score cvar past this (or below 0) is reset: QX_ScoreSane
 .float	qx_vorelord;			// a Vore Lord: blood red, swats your shots back
 .float	qx_vore_swat;			// a Vore's next swat
 
