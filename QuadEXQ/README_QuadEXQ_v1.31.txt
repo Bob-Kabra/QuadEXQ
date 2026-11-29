@@ -1,5 +1,5 @@
 ==============================================================================
-  QuadEXQ  v1.30
+  QuadEXQ  v1.31
   "The harder you fight, the slower the world gets.
    The better you play, the smarter they get."
 ==============================================================================
@@ -786,6 +786,10 @@ fork), which adds the HUD, music switching, checkpoints and more.
 ==============================================================================
  13. Version history
 ==============================================================================
+
+  v1.31
+    - A score gone wild (below 0, or absurdly large -- an old test, a
+      version change) is reset to 0 on the next map.
 
   v1.30
     - QX Abyss 01-06 (qxa01-qxa06, in pak0.pak): QuadEXQ's own arenas,
