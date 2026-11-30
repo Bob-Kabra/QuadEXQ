@@ -3,8 +3,22 @@ void() W_SetCurrentAmmo;
 BE .8 .3 .4 IN COLOR */
 
 
+// QuadEXQ: an item squashed by a mover while it was taken (Quake makes its box a
+// point) gets its box back when it comes in again
+void() QX_ItemSize =
+{
+	if (self.mins != self.maxs)
+	{
+		self.qx_imins = self.mins;
+		self.qx_imaxs = self.maxs;
+	}
+	else if (self.qx_imins != self.qx_imaxs)
+		setsize (self, self.qx_imins, self.qx_imaxs);
+};
+
 void() SUB_regen =
 {
+	QX_ItemSize ();			// QuadEXQ
 	self.model = self.mdl;		// restore original model
 	self.solid = SOLID_TRIGGER;	// allow it to be touched again
 	sound (self, CHAN_VOICE, "items/itembk2.wav", 1, ATTN_NORM);	// play respawn sound
@@ -38,6 +52,7 @@ void() PlaceItem =
 	local float	oldz;
 
 	self.mdl = self.model;		// so it can be restored on respawn
+	QX_ItemSize ();			// QuadEXQ
 	self.flags = FL_ITEM;		// make extra wide
 	self.solid = SOLID_TRIGGER;
 	self.movetype = MOVETYPE_TOSS;	
