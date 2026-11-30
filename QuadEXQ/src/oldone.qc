@@ -108,6 +108,7 @@ void() old_thrash20       =[      $shake20, old_thrash20      ] {finale_4();};
 
 void() finale_1 =
 {
+	local float	n;		// QuadEXQ
 	local entity	pos, pl;
 	local entity	timer;
 
@@ -115,7 +116,17 @@ void() finale_1 =
 	intermission_running = 1;
 	QX_AchShubLord ();		// QuadEXQ
 	if (qx_newengine && !cvar ("qx_cheated"))
-		cvar_set ("qx_unlocked", "1");	// QuadEXQ: the game beaten once: the QX engine's replay and ghost are yours
+	{	// QuadEXQ: the game beaten: the QX engine's replay and ghost are yours (any qx_unlocked),
+		// and each time (up to 5) six more QX Abyss arenas open for the Rune Hunter duels
+		n = floor (cvar ("qx_unlocked"));
+		if (n < 5)
+		{
+			cvar_set ("qx_unlocked", ftos (n + 1));
+			bprint ("QX ABYSS: six more arenas open for the Rune Hunter (");
+			bprint (ftos (QX_ArenaCount ()));
+			bprint (" of 36)\n");
+		}
+	}
 	if (serverflags & QX_ENDER_WON)
 		QX_AchQuad ();		// QuadEXQ: (its banner is lost under the end text; the run page counts it)
 	pl = find (world, classname, "player");

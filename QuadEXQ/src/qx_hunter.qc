@@ -1673,17 +1673,61 @@ string() QX_ArenaPick =
 // the real duel for your runes is fought in one of QuadEXQ's own arenas
 // (maps/qxa01 .. qxa06 in pak0: no "dm" in the names, so the engine's pick
 // for practice, revenge and arena challenges stays the maps you have)
+// the arenas open for the real duels: QX Abyss 01-06, and 6 more for each
+// time the game is beaten (qx_unlocked counts it, up to 5: all 36)
+float() QX_ArenaCount =
+{
+	local float n;
+
+	n = floor (cvar ("qx_unlocked"));
+	if (n < 0)
+		n = 0;
+	if (n > 5)
+		n = 5;
+	return 6 + 6 * n;
+};
+
 string() QX_RuneArenaPick =
 {
 	local float r;
 
-	r = floor (random () * 6);
+	r = floor (random () * QX_ArenaCount ());
 	if (r < 1)	return "qxa01";
 	if (r < 2)	return "qxa02";
 	if (r < 3)	return "qxa03";
 	if (r < 4)	return "qxa04";
 	if (r < 5)	return "qxa05";
-	return "qxa06";
+	if (r < 6)	return "qxa06";
+	if (r < 7)	return "qxa07";
+	if (r < 8)	return "qxa08";
+	if (r < 9)	return "qxa09";
+	if (r < 10)	return "qxa10";
+	if (r < 11)	return "qxa11";
+	if (r < 12)	return "qxa12";
+	if (r < 13)	return "qxa13";
+	if (r < 14)	return "qxa14";
+	if (r < 15)	return "qxa15";
+	if (r < 16)	return "qxa16";
+	if (r < 17)	return "qxa17";
+	if (r < 18)	return "qxa18";
+	if (r < 19)	return "qxa19";
+	if (r < 20)	return "qxa20";
+	if (r < 21)	return "qxa21";
+	if (r < 22)	return "qxa22";
+	if (r < 23)	return "qxa23";
+	if (r < 24)	return "qxa24";
+	if (r < 25)	return "qxa25";
+	if (r < 26)	return "qxa26";
+	if (r < 27)	return "qxa27";
+	if (r < 28)	return "qxa28";
+	if (r < 29)	return "qxa29";
+	if (r < 30)	return "qxa30";
+	if (r < 31)	return "qxa31";
+	if (r < 32)	return "qxa32";
+	if (r < 33)	return "qxa33";
+	if (r < 34)	return "qxa34";
+	if (r < 35)	return "qxa35";
+	return "qxa36";
 };
 
 void(float mode) QX_ArenaCall =

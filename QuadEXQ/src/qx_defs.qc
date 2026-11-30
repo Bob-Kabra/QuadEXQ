@@ -314,8 +314,9 @@ void() QX_ArenaPractice;
 float	qx_revenge_pending;		// died while the hunter holds a rune: revenge match on respawn
 void() QX_RevengeGo;
 void() QX_RevengeDecline;	// jump, not fire, after the call: no arena this time
-void() QX_RevengeAsk;
-void() QX_RevengeHint;		// after a rune is lost: play another episode for revenge		// the call on screen (again every 1.5 s while you lie there)
+void() QX_RevengeAsk;		// the call on screen (again every 1.5 s while you lie there)
+void() QX_RevengeHint;		// after a rune is lost: play another episode for revenge
+float() QX_ArenaCount;		// the QX Abyss arenas open for the real duels (6 more each time the game is beaten)
 float	qx_revenge_ask;		// when to put it up again
 .vector	qx_safe_org;		// last safe footing on this map (revenge / challenge comes back here)
 .vector	qx_safe_ang;
