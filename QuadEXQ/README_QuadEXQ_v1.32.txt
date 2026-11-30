@@ -1,5 +1,5 @@
 ==============================================================================
-  QuadEXQ  v1.31
+  QuadEXQ  v1.32
   "The harder you fight, the slower the world gets.
    The better you play, the smarter they get."
 ==============================================================================
@@ -53,7 +53,7 @@ fork), which adds the HUD, music switching, checkpoints and more.
       QuadEXQ\           <- this mod
         progs.dat
         maps\towersp.bsp       <- a Rune Hunter arena (included)
-        (pak0.pak holds QX Abyss 01-06, maps qxa01-qxa06: the arenas
+        (pak0.pak holds QX Abyss 01-36, maps qxa01-qxa36: the arenas
          where your runes are at stake)
         (the EXQ data: pak / progs / sound, etc.)
         music\track01.mp3       <- boss music (included)
@@ -216,10 +216,19 @@ fork), which adds the HUD, music switching, checkpoints and more.
     duel, first to 10 frags, and back to start when it's over, win or
     lose.
       - The duel for your runes (and a revenge match, below) is fought in
-        QuadEXQ's own arenas: QX Abyss 01-06 (qxa01-qxa06, in pak0.pak),
+        QuadEXQ's own arenas: QX Abyss 01-36 (qxa01-qxa36, in pak0.pak),
         decks hanging over a 3900-unit drop -- off the edge and you go to
         bits at the bottom. Two levels, joined by teleporters, with the
-        megahealth up top and the Quad down in the middle.
+        megahealth on the small deck and the Quad in the middle.
+      - QX Abyss 01-06 are open from the start; each time you beat the game
+        six more open up (all 36 after five). From 07 on they vary: the
+        small deck may hang under the arena instead of over it, the arena
+        may be turned, and some have traps --
+          a crusher over the Quad: take it and it comes down (0.4 s).
+          presses over the walkways by the pit: a floor switch beside the
+          pit (step on it or shoot it) brings them down on whoever is
+          under them.
+        Caught under either: one hit, in pieces.
       - Practice duels and arena challenges are fought on the maps you
         have: picked at random from every map with "dm"
         in its name (DM1-DM6 from registered Quake, custom DM maps in your
@@ -786,6 +795,14 @@ fork), which adds the HUD, music switching, checkpoints and more.
 ==============================================================================
  13. Version history
 ==============================================================================
+
+  v1.32
+    - QX Abyss 07-36: thirty more arenas, open six at a time as you beat
+      the game. The small deck under the arena or over it, turned or not,
+      and traps: a crusher over the Quad (the hunter springs it too) and
+      presses worked by floor switches.
+    - A floor switch can be shot or stepped on; an item squashed by a mover
+      gets its box back when it comes in again.
 
   v1.31
     - A score gone wild (below 0, or absurdly large -- an old test, a
