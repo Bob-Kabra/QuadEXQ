@@ -501,6 +501,7 @@ float(entity it) QX_HunterWants =
 void(entity it) QX_HunterTake =
 {
 	local float t, v;
+	local entity oself;
 
 	if (it.classname == "item_artifact_super_damage")
 	{	// Quad: x4 damage, and it moves and fires 2.5 x as fast (the world
@@ -509,6 +510,14 @@ void(entity it) QX_HunterTake =
 		self.effects = self.effects | QX_EF_BLUE;
 		sound (self, CHAN_ITEM, "items/damage3.wav", 1, ATTN_NONE);
 		QX_CenterAll ("!!! ", self.netname, " GOT THE QUAD !!!", "");
+		if (it.target != "")
+		{	// (the Quad's own targets -- a crusher over it in some QX Abyss arenas -- as when you take it)
+			activator = self;
+			oself = self;
+			self = it;
+			SUB_UseTargets ();
+			self = oself;
+		}
 	}
 	else if (it.classname == "item_health")
 	{
