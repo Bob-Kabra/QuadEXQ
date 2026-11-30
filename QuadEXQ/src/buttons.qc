@@ -122,6 +122,8 @@ local float		gtemp, ftemp;
 		self.max_health = self.health;
 		self.th_die = button_killed;
 		self.takedamage = DAMAGE_YES;
+		if (self.spawnflags & QX_BUTTON_STEP)
+			self.touch = button_touch;	// QuadEXQ: a floor switch: a shot or a step works it
 	}
 	else
 		self.touch = button_touch;
