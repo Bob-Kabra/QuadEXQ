@@ -2386,14 +2386,15 @@ float() QX_AIRun =
 	}
 
 	// the Stalker, out of reach: its left hand's lightning drags you in
+	// (standing in lava, much keener: it drags you down in there with it)
 	if (self.qx_stalker)
 	if (time > self.qx_stalk_beam_next)
-	if (vlen (en.origin - self.origin) > 300)
+	if (vlen (en.origin - self.origin) > 300 || (self.qx_stalk_lava > time && vlen (en.origin - self.origin) > 100))
 	if (vlen (en.origin - self.origin) < 1100)
 	if (visible (en))
 	{
 		self.qx_stalk_beam_next = time + 0.5;
-		if (random () < 0.35)
+		if (random () < 0.35 || (self.qx_stalk_lava > time && random () < 0.8))
 		{
 			QX_StalkerWind (4);
 			return TRUE;
@@ -2685,9 +2686,10 @@ void() QX_StalkerBeamThink =
 {
 	local entity en;
 	local vector hand, dir;
-	local float d;
+	local float d, lava;
 
 	en = self.enemy;
+	lava = (self.qx_stalk_lava > time);	// in lava: it holds on and drags you under
 	if (self.health <= 0)
 		return;
 	makevectors (self.angles);
@@ -2697,7 +2699,7 @@ void() QX_StalkerBeamThink =
 	if (en.health > 0)
 		d = vlen (en.origin - self.origin);
 	traceline (hand, en.origin + '0 0 8', TRUE, self);
-	if (time > self.qx_stalk_beam || d < 90 || trace_fraction < 1 || en.health <= 0)
+	if (time > self.qx_stalk_beam || (d < 90 && !lava) || trace_fraction < 1 || en.health <= 0)
 	{	// let go -- and if you're in reach, the sword (no wind-up this time)
 		self.qx_stalk_beam = 0;
 		self.qx_stalk_beam_next = time + 4 + random () * 3;
@@ -2722,9 +2724,17 @@ void() QX_StalkerBeamThink =
 	if (random () < 0.3)
 		sound (self, CHAN_WEAPON, "weapons/lhit.wav", 1, ATTN_NORM);
 
-	// drag: toward its hand, off the floor, hard
-	dir = normalize (self.origin - en.origin);
-	en.velocity = en.velocity * 0.5 + dir * QX_STALKER_BEAM_PULL + '0 0 30';
+	// drag: toward its hand, off the floor, hard (in lava: down into it, with it)
+	if (lava)
+	{
+		dir = normalize (self.origin - '0 0 24' - en.origin);
+		en.velocity = en.velocity * 0.5 + dir * QX_STALKER_BEAM_PULL * 1.2;
+	}
+	else
+	{
+		dir = normalize (self.origin - en.origin);
+		en.velocity = en.velocity * 0.5 + dir * QX_STALKER_BEAM_PULL + '0 0 30';
+	}
 	if (en.flags & FL_ONGROUND)
 		en.flags = en.flags - FL_ONGROUND;
 	T_Damage (en, self, self, 1.5);	// (a sting: the sword is the point)
@@ -2736,9 +2746,16 @@ void() QX_StalkerBeamThink =
 void() QX_StalkerBeamStart =
 {
 	self.qx_stalk_beam = time + 1.4;
+	if (self.qx_stalk_lava > time)
+		self.qx_stalk_beam = time + 3;		// (in lava: longer, all the way in)
 	sound (self, CHAN_WEAPON, "weapons/lstart.wav", 1, ATTN_NORM);
 	if (self.enemy.flags & FL_CLIENT)
-		QX_Center (self.enemy, "THE STALKER HAS YOU", "", "", "");
+	{
+		if (self.qx_stalk_lava > time)
+			QX_Center (self.enemy, "THE STALKER DRAGS YOU INTO THE LAVA", "", "", "");
+		else
+			QX_Center (self.enemy, "THE STALKER HAS YOU", "", "", "");
+	}
 	QX_StalkerBeamThink ();
 };
 
