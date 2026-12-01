@@ -580,6 +580,7 @@ void() PutClientInServer =
 	self.origin = spot.origin + '0 0 1';
 	self.angles = spot.angles;
 	self.fixangle = TRUE;		// turn this way immediately
+	self.velocity = '0 0 0';	// QuadEXQ: not the speed you died at (a fall into the abyss: you went over the edge again)
 
 // oh, this is a hack!
 	setmodel (self, "progs/eyes.mdl");
