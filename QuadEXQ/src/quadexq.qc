@@ -1030,7 +1030,7 @@ void() QX_AutoMelee =
 void(float dash) QX_FireFist =
 {
 	local vector source, org, dir;
-	local float vdmg;
+	local float vdmg, shield;
 
 	dir = aim (self, 100000);
 	if (dash)
@@ -1051,12 +1051,15 @@ void(float dash) QX_FireFist =
 
 	org = trace_endpos - v_forward * 4;
 	self.touch = Player_JumpTouch;
+	shield = QX_ShieldThrough (trace_ent);	// the left hand goes through a shield
 	if (trace_ent.takedamage)
 	{
 		trace_ent.axhitme = 1;
 		SpawnBlood (org, self.v_angle, 500);
 		T_Damage (trace_ent, self, self, vdmg);
 		sound (self, CHAN_WEAPON, "player/gibtouch.wav", 1, ATTN_NORM);
+		if (shield)
+			QX_ShieldBack (trace_ent);
 	}
 	else
 	{	// hit wall

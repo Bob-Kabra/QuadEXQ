@@ -347,7 +347,25 @@ float	QX_BUTTON_STEP		= 64;	// func_button spawnflag: shootable (health) and ste
 .float	qx_hurt_next;			// and when that one may hurt it again
 .vector	qx_imins, qx_imaxs;
 float	qx_turbo;			// this map is QX TURBO ME, the endless horde (qx_turbo.qc)
-void() QX_AmmoClamp;		// PlayerPostThink: within what you can carry
+void() QX_AmmoClamp;
+// The Mega Enforcer's and the Enforcer tank's shield (takedamage off while it's up)
+// stops shots, not a slow blade: the axe, the left hand and a body slam go
+// through (an old-fashioned blow, Holtzman-style). QX_ShieldThrough opens it
+// for the blow (TRUE if it did), QX_ShieldBack shuts it again.
+float(entity t) QX_ShieldThrough =
+{
+	if (t.takedamage || t.health <= 0 || !(t.flags & FL_MONSTER))
+		return FALSE;
+	if (t.classname != "monster_me" && t.classname != "monster_enforcertank")
+		return FALSE;
+	t.takedamage = DAMAGE_AIM;
+	return TRUE;
+};
+void(entity t) QX_ShieldBack =
+{
+	if (t.health > 0 && t.takedamage == DAMAGE_AIM)
+		t.takedamage = DAMAGE_NO;
+};		// PlayerPostThink: within what you can carry
 void() QX_TurboWorld;		// worldspawn: is it?
 void() QX_TurboThink;		// every frame: the horde
 void(entity targ) QX_TurboKill;	// a kill scores

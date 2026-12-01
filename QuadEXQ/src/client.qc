@@ -806,11 +806,14 @@ void() PlayerDeathThink =
 
 void()	Player_JumpTouch =
 {
-	local	float	ldmg;
+	local	float	ldmg, shield;
 
 	if (self.health <= 0)
 		return;
-		
+
+	shield = FALSE;
+	if (vlen (self.velocity) > 300)
+		shield = QX_ShieldThrough (other);	// QuadEXQ: a body slam goes through a shield
 	if (other.takedamage)
 	{
 		if ( vlen(self.velocity) > 300 )
@@ -822,6 +825,8 @@ void()	Player_JumpTouch =
 			T_Damage (other, self, self, ldmg);	
 		}
 	}
+	if (shield)
+		QX_ShieldBack (other);
 
 	if (!checkbottom(self))
 	{

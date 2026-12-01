@@ -112,13 +112,14 @@ void() W_FireAxe =
 {
 	local	vector	source;
 	local	vector	org,dir;
-	local 	float	ldmg, rdmg;
+	local 	float	ldmg, rdmg, shield;
 
 	makevectors (self.v_angle);
 	source = self.origin + '0 0 16';
 	traceline (source, source + v_forward*64, FALSE, self);
 	if (trace_fraction == 1.0)
 		return;
+	shield = QX_ShieldThrough (trace_ent);	// QuadEXQ: the axe goes through a shield
 	dir = aim (self, 100000);
 	org = trace_endpos - v_forward*4;
 	ldmg=(200 - self.health)/2 + 15;
@@ -140,8 +141,8 @@ void() W_FireAxe =
 		}
 		SpawnBlood (org, '0 0 0', ldmg);
 		T_Damage (trace_ent, self, self, ldmg);
-		
-		
+		if (shield)
+			QX_ShieldBack (trace_ent);
 	}
 	else
 	{	// hit wall
