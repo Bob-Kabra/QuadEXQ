@@ -395,6 +395,11 @@ void() respawn =
 		QX_DuelRespawn ();
 		return;
 	}
+	if (qx_turbo)
+	{	// QuadEXQ: QX TURBO ME, one life: FIRE after the run starts a fresh one
+		localcmd ("map qxturbo\n");
+		return;
+	}
 	if (qx_ender_go == 1)
 	{	// QuadEXQ: the gate into Shub turned on you: off to ender.bsp
 		QX_EnderGo ();

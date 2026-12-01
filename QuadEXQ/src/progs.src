@@ -72,6 +72,7 @@ quadexq.qc		// QuadEXQ core
 qx_achieve.qc		// QuadEXQ: run stats and achievements
 qx_hunter.qc		// QuadEXQ: the Rune Hunter
 qx_ender.qc		// QuadEXQ: the end map story
+qx_turbo.qc		// QuadEXQ: QX TURBO ME, the endless horde
 //goarc1.qc
 //goarc2.qc
 //goarc3.qc

@@ -281,6 +281,7 @@ void() QX_WorldSpawn =
 
 	QX_EnderWorldSpawn ();			// end.bsp: precache the raging slipgates' monsters
 	QX_ArenaInit ();			// arrived here for a Rune Hunter duel?
+	QX_TurboWorld ();			// qxturbo.bsp: QX TURBO ME (precache the horde)
 };
 
 // switch every client's music track (CD audio or Mark V music/trackNN.mp3)
@@ -498,6 +499,8 @@ float() QX_SafeToSave =
 		return FALSE;				// bullet time = a fight is on
 	if (qx_duel)
 		return FALSE;				// Rune Hunter duel
+	if (qx_turbo)
+		return FALSE;				// QX TURBO ME: one life, no checkpoints
 	if (qx_arena || qx_arena_go)
 		return FALSE;				// in (or on the way to) a duel arena
 	m = findradius (p.origin, 1000);
@@ -577,6 +580,7 @@ void() QX_StartFrame =
 	QX_RunSaveSync ();		// (before QX_DuelThink: it clears scratch3)
 	QX_DuelThink ();
 	QX_EnderThink ();
+	QX_TurboThink ();
 
 	if (!qx_boss_picked)
 	if (time > 2)
@@ -715,6 +719,11 @@ void() QX_PlayerDied =
 	if (qx_duel)
 	{	// Rune Hunter duel: just a frag for the hunter, no penalty
 		QX_HunterScored ();
+		return;
+	}
+	if (qx_turbo)
+	{	// QX TURBO ME: the run is over (no PlayerSkill penalty, no Rune Hunter calls)
+		QX_TurboDied ();
 		return;
 	}
 
@@ -3331,8 +3340,8 @@ void() QX_PickBoss =
 
 	qx_boss_picked = 1;
 	qx_boss = world;
-	if (deathmatch)
-		return;
+	if (deathmatch || qx_turbo)
+		return;				// (QX TURBO ME: no boss, no exit)
 
 	e = find (world, classname, "monster_boss");
 	if (e)
@@ -3523,6 +3532,7 @@ void(entity targ, entity attacker) QX_OnKilled =
 		return;
 
 	QX_StatKill (targ, attacker);	// map report
+	QX_TurboKill (targ);		// QX TURBO ME: it scores
 	if (targ.classname == "monster_runehunter")
 		QX_HunterDown (targ, attacker);
 
