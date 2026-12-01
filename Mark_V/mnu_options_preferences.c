@@ -205,6 +205,12 @@ static cbool Mnu_Preferences_Set_Basket_Value_ (const opt_e option_idx, const in
 										Cvar_SetValueQuick (&qx_retro, retro_vals[CLAMP(0, newval, 4)]); }
     case_break opt_effects_11:		Cvar_SetValueQuick (&qmb_active,     iif (newval >= 1, 1, 0) );									// Effects
 									Cvar_SetValueQuick (&qmb_lightning,  iif (newval == 2, 0, 1) );								// 2: QMB, but the classic bolt
+									if (newval >= 1) {	// QuadEXQ: QMB, but the Scrag's and the Death Knight's shots and the
+														// Enforcer's laser as they were (QX's defaults too; a config.cfg from before keeps its own)
+										Cvar_SetValueQuick (&qmb_trail_scrag, 0);
+										Cvar_SetValueQuick (&qmb_trail_hellknight, 0);
+										Cvar_SetValueQuick (&qmb_laserfire, 0);
+									}
 #endif 
     } // end switch
 	return true;
