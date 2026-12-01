@@ -1,5 +1,5 @@
 ==============================================================================
-  QuadEXQ  v1.32
+  QuadEXQ  v1.40
   "The harder you fight, the slower the world gets.
    The better you play, the smarter they get."
 ==============================================================================
@@ -27,7 +27,7 @@ fork), which adds the HUD, music switching, checkpoints and more.
  Contents
 ------------------------------------------------------------------------------
   1. Installing and running
-  2. Single Player menu (Continue)
+  2. Single Player menu (Continue, QX ME)
   3. PlayerSkill - how difficulty works
   4. Adrenaline and bullet time
   5. Map bosses (the exit condition)
@@ -83,7 +83,7 @@ fork), which adds the HUD, music switching, checkpoints and more.
 
 
 ==============================================================================
- 2. Single Player menu (Continue)
+ 2. Single Player menu (Continue, QX ME)
 ==============================================================================
 
   The main menu is the stock one. With the QuadEXQ engine, SINGLE PLAYER
@@ -93,6 +93,7 @@ fork), which adds the HUD, music switching, checkpoints and more.
     NEW GAME      start over (go to the start map)
     LOAD / SAVE
     LEVELS        level select
+    QX ME         QX TURBO ME (Mega Edition): the endless horde
 
   CONTINUE is drawn in the real Quake menu font, put together at startup
   from your own id1 menu pictures.
@@ -106,6 +107,21 @@ fork), which adds the HUD, music switching, checkpoints and more.
   CONTINUE only appears once an autosave exists. Until then, NEW GAME is
   at the top. Choosing CONTINUE or NEW GAME during a game asks you to
   confirm.
+
+  QX TURBO ME (QX ME in the menu, or "map qxturbo")
+    One big field floating over the abyss, and a horde that never stops.
+    They come in through slipgates all over the field -- more of them,
+    faster, and worse ones as the clock runs: dogs, grunts and knights at
+    first, then Scrags, Enforcers, Ogres, Zombies, Fiends, Spawn, Death
+    Knights, Vores, and from three and a half minutes, Shamblers.
+      - Weapons round the middle, armor, megahealth and the Quad up on
+        the platforms; pickups come back as in deathmatch.
+      - Every kill scores, more the longer you last (x2 at two minutes,
+        x3 at four).
+      - One life. When you die the run is over: your time, kills and
+        score, and FIRE to go again. The best score and the longest run
+        are kept (qx_turbo_best, qx_turbo_besttime) -- not with cheats.
+      - No checkpoints, no PlayerSkill changes, no Rune Hunter calls.
 
 
 ==============================================================================
@@ -400,6 +416,10 @@ fork), which adds the HUD, music switching, checkpoints and more.
                    four times as hard until the Quad runs out.
                  - Delta Team is its bane: one of their rockets and it's in
                    pieces, and it can't swat theirs.
+                 - Lava is where its curse mends it: nothing hurts it in
+                   there, it gets straight back up, and its lightning is
+                   keener and holds on -- dragging you down into the lava
+                   with it. Get it out, or break its line of sight.
                  - It drops a golden backpack: your Golden Left Hand swats
                    for you all the rest of that map, adrenaline or not.
                impulse 159 calls it (a test: no records for that map).
@@ -433,7 +453,7 @@ fork), which adds the HUD, music switching, checkpoints and more.
       7 Rocket L.       305    fast rockets (1500 units/s)
       8 Lightning       300    auto-aim. Above PlayerSkill 50 with adrenaline
                                at 300% it also throws a plasma volley every
-                               0.2 s, for free (the old Ion cannon)
+                               second, for free (the old Ion cannon)
         (the Ion cannon and the BFG are not weapons any more; the BFG turns
          up somewhere special)
 
@@ -795,6 +815,24 @@ fork), which adds the HUD, music switching, checkpoints and more.
 ==============================================================================
  13. Version history
 ==============================================================================
+
+  v1.40
+    - QX TURBO ME (QX ME in the Single Player menu): the endless horde on
+      one big floating field, one life, score and best kept.
+    - The Jet Knight Stalker in lava: unhurt, back up at once, and its
+      lightning drags you down into the lava.
+    - QMB effects: the Shambler's lightning thicker and brighter, Chthon's
+      thickest; your own beam starts ahead of the gun. The Scrag's, Death
+      Knight's and Enforcer's shots look as they always did (also when QMB
+      is picked in the menu).
+    - gl_zfix on by default: no more flicker where a door slides into a
+      wall.
+    - Falls: a trigger_hurt no longer lets you through for a second after
+      hurting something else (a corpse first into the abyss), and you
+      respawn standing still, not at the speed you died at.
+    - The Thunderbolt's plasma is free, as meant, and once a second (it
+      was taking cells, down below none); ammo never goes past what you
+      can carry.
 
   v1.32
     - QX Abyss 07-36: thirty more arenas, open six at a time as you beat
