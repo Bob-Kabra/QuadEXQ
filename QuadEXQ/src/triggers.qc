@@ -544,14 +544,18 @@ void() hurt_on =
 	self.nextthink = -1;
 };
 
+// QuadEXQ: once a second for each one it hurts, rather than id's whole trigger
+// switched off for a second after hurting anything -- a corpse or a monster
+// falling in first no longer lets you through (the QX Abyss drop)
 void() hurt_touch =
 {
 	if (other.takedamage)
 	{
-		self.solid = SOLID_NOT;
+		if (other.qx_hurt_by == self && time < other.qx_hurt_next)
+			return;
+		other.qx_hurt_by = self;
+		other.qx_hurt_next = time + 1;
 		T_Damage (other, self, self, self.dmg);
-		self.think = hurt_on;
-		self.nextthink = time + 1;
 	}
 
 	return;

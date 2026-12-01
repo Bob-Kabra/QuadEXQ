@@ -343,6 +343,8 @@ float	QX_HUNTER_QUAD_TEMPO	= 2.5;	// a Rune Hunter on Quad moves and fires this 
 float	QX_VORE_DEFLECT_RANGE	= 180;	// a Vore Lord swats your rockets / grenades / nails back from this close
 float	QX_VORELORD_CHANCE	= 0.25;	// a Vore is a Vore Lord this often
 float	QX_BUTTON_STEP		= 64;	// func_button spawnflag: shootable (health) and stepped on too (QX Abyss floor switches)
+.entity	qx_hurt_by;			// the trigger_hurt that last hurt it (hurt_touch)
+.float	qx_hurt_next;			// and when that one may hurt it again
 .vector	qx_imins, qx_imaxs;		// an item's box, for when a mover squashes it (QX_ItemSize)
 float	QX_SCORE_SANE		= 100000000;	// a score cvar past this (or below 0) is reset: QX_ScoreSane
 .float	qx_vorelord;			// a Vore Lord: blood red, swats your shots back
