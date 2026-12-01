@@ -38,13 +38,15 @@ typedef enum { ENUM_FORCE_INT_GCC_ (opt)
 	opt_load_2,
 	opt_save_3,
 	opt_levels_4,
+	opt_turbo_5,		// QuadEXQ: QX TURBO ME (the endless horde, map qxturbo), under Levels
 	opt_COUNT // Ender
 } opt_e;
 
 //=============================================================================
 /* SINGLE PLAYER MENU */
 
-#define	LOCAL_ITEMS_COUNT	((normal_singleplayer_menu && !COM_CheckParm ("-no_levels") ? 4: 3) + (qx_has_continue ? 1 : 0))
+#define	QX_LEVELS_ROW		(normal_singleplayer_menu && !COM_CheckParm ("-no_levels"))
+#define	LOCAL_ITEMS_COUNT	((QX_LEVELS_ROW ? 4: 3) + (qx_has_continue ? 1 : 0) + (QX_LEVELS_ROW && qx_has_turbo ? 1 : 0))
 
 #ifdef SUPPORTS_LEVELS_MENU_HACK
 	int normal_singleplayer_menu = 1;
@@ -53,12 +55,14 @@ typedef enum { ENUM_FORCE_INT_GCC_ (opt)
 
 void Mnu_SinglePlayer_Do_NewGame_ (void);
 static int qx_has_continue;		// the autosave slot file exists
+static int qx_has_turbo;		// QuadEXQ: maps/qxturbo.bsp is there (the QuadEXQ mod): QX TURBO ME under Levels
 
 const char *QX_Checkpoint_Name (void);	// host_cmd.c: qx_continue.sav (or an older game's autosave slot)
 
 static void QX_Continue_Scan (void)
 {
 	qx_has_continue = QX_Checkpoint_Name () != NULL;
+	qx_has_turbo = COM_FindFile_Obsolete ("maps/qxturbo.bsp") != 0;
 	if (local_menu->cursor >= LOCAL_ITEMS_COUNT)
 		local_menu->cursor = 0;
 }
@@ -232,6 +236,15 @@ LOCAL_EVENT (Draw) (void)
 		M_DrawTransPic (72, y + Q_FAT_ROW_SIZE_20 * 3, Draw_CachePic ("gfx/levels.lmp"), 1, spwidth, USE_IMAGE_SIZE_NEG1);
 #endif // SUPPORTS_LEVELS_MENU_HACK
 
+	// QuadEXQ: QX TURBO ME, under Levels (in the Quake menu font when id1's art is there to build it from)
+	if (QX_LEVELS_ROW && qx_has_turbo) {
+		if (qx_turbo_lmp)	M_DrawTransPic (72, y + Q_FAT_ROW_SIZE_20 * 4, Draw_CachePic ("gfx/qx_turbo.lmp"), 1, USE_IMAGE_SIZE_NEG1, USE_IMAGE_SIZE_NEG1);
+		else {
+			Hotspots_Add (72, y + Q_FAT_ROW_SIZE_20 * 4, 24 * 8, Q_FAT_ROW_SIZE_20, 1, hotspottype_button);
+			M_PrintWhite (72, y + Q_FAT_ROW_SIZE_20 * 4 + 6, "QX ME");
+		}
+	}
+
 	// Baker: Interesting that we some bounds checking here.
 	if (local_menu->cursor >= LOCAL_ITEMS_COUNT)
 		local_menu->cursor = 0;
@@ -241,6 +254,21 @@ LOCAL_EVENT (Draw) (void)
 		M_DrawTransPic (54, 32 + local_menu->cursor * Q_FAT_ROW_SIZE_20, Draw_CachePic_Sfmt ("gfx/menudot%d.lmp", q_cursor_animation_frame + 1 ), NO_HOTSPOTS_0, USE_IMAGE_SIZE_NEG1, USE_IMAGE_SIZE_NEG1);
 	}
 
+}
+
+// QuadEXQ: QX TURBO ME -- straight to the endless horde (the map runs it)
+static void QX_Do_Turbo_ (void)
+{
+	if (sv.active)
+		CL_Disconnect ();
+	SCR_BeginLoadingPlaque_Force_NoTransition ();
+	Key_SetDest (key_game);
+	console1.visible_pct = 0;
+	Cbuf_AddTextLine ("maxplayers 1");
+	Cbuf_AddTextLine ("deathmatch 0");
+	Cbuf_AddTextLine ("coop 0");
+	Cbuf_AddTextLine ("resetcvar sv_progs");
+	Cbuf_AddTextLine ("map qxturbo");
 }
 
 void Mnu_SinglePlayer_Do_NewGame_ (void)
@@ -294,6 +322,8 @@ LOCAL_EVENT (KeyPress) (key_scancode_e key, int hotspot)
 		case_break opt_load_2:		Mnu_Load_Enter_f (NULL);
 		case_break opt_save_3:		Mnu_Save_Enter_f (NULL); // Remember this might get "blocked" if not running a single player game
 		case_break opt_levels_4:	Mnu_Levels_Enter_f (NULL);
+		case_break opt_turbo_5:		if (sv.active)	Mnu_Dialog_Modal_YesNo (QX_Do_Turbo_, NULL, "Leave this game for" NEWLINE "QX ME?");
+									else			QX_Do_Turbo_ ();
 		} // end switch (item)
 	} // end switch (key)
 }

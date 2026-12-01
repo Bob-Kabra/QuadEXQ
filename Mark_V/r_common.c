@@ -60,6 +60,7 @@ const byte *demos_lmp;
 const byte *levels_lmp;
 const byte *qx_continue_lmp;
 const byte *qx_newgame_lmp;
+const byte *qx_turbo_lmp;		// QuadEXQ: "QX ME" -- QX TURBO ME (NULL: no id1 menu art to build it from)
 
 /*
 QuadEXQ: the main menu's CONTINUE and NEW GAME rows in the real Quake menu
@@ -97,6 +98,46 @@ static void QX_Blit (byte *dst, int dw, int dx, const byte *src, int sw, int sx0
 		}
 }
 
+/*
+QuadEXQ: the Single Player menu's QX ME row (QX TURBO ME, short), cut from id1's
+gfx/mainmenu.lmp like Continue: Q from "Quit", M from "Multiplayer", E from
+"Player". There is no X in it: the X is the slash of "Help/Ordering" laid over
+itself mirrored.
+*/
+#define QX_TURBO_W	104
+#define QX_TURBO_H	24
+static byte qx_turbo_buf[8 + QX_TURBO_W * QX_TURBO_H];
+
+static int QX_TurboBlit (const byte *mm, int dx, int x0, int x1, int y0, int rows, int dy, int flipx)
+{
+	int x, y;
+	for (y = 0; y < rows; y++)
+		for (x = x0; x < x1; x++) {
+			byte c = mm[8 + (y0 + y) * 240 + x];
+			int tx = dx + (flipx ? x1 - 1 - x : x - x0), ty = dy + y;
+			if (c != 255 && tx >= 0 && tx < QX_TURBO_W && ty >= 0 && ty < QX_TURBO_H)
+				qx_turbo_buf[8 + ty * QX_TURBO_W + tx] = c;
+		}
+	return x1 - x0;
+}
+
+static void QX_BuildTurboRow (const byte *mm)
+{
+	int x = 0;
+
+	((int *)qx_turbo_buf)[0] = LittleLong (QX_TURBO_W);
+	((int *)qx_turbo_buf)[1] = LittleLong (QX_TURBO_H);
+	memset (qx_turbo_buf + 8, 255, QX_TURBO_W * QX_TURBO_H);
+
+	x += QX_TurboBlit (mm, x, 0, 23, 80, 24, 0, 0) + 1;			// Q (its tail hangs below)
+	QX_TurboBlit (mm, x, 76, 92, 60, 20, 1, 0);					// X: the slash ...
+	x += QX_TurboBlit (mm, x, 76, 92, 60, 20, 1, 1) + 1;			// ... and the slash mirrored
+	x += 9;
+	x += QX_TurboBlit (mm, x, 0, 23, 20, 20, 0, 0) + 1;			// M
+	QX_TurboBlit (mm, x, 180, 199, 0, 20, 0, 0);				// E
+	qx_turbo_lmp = qx_turbo_buf;
+}
+
 static void QX_BuildMenuRows (void)
 {
 	// letters of "Continue": source picture (0 sp, 1 mp), x from, x to, top row
@@ -115,6 +156,8 @@ static void QX_BuildMenuRows (void)
 	const byte *mm = QX_LoadId1Pic ("gfx/mainmenu.lmp", 240, 112);
 	int i, x, y;
 
+	if (mm)
+		QX_BuildTurboRow (mm);
 	if (sp && mp && mm) {
 		((int *)qx_cont_buf)[0] = LittleLong (QX_ROW_W);
 		((int *)qx_cont_buf)[1] = LittleLong (20);

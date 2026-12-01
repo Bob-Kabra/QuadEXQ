@@ -164,6 +164,11 @@ qpic_t	*Draw_CachePic (const char *path)
 		dat = (qpic_t *)qx_newgame_lmp;
 	}
 	else
+	if (qx_turbo_lmp && !strcmp ("gfx/qx_turbo.lmp", path))
+	{
+		dat = (qpic_t *)qx_turbo_lmp;
+	}
+	else
 #endif // SUPPORTS_LEVELS_MENU_HACK
 	{
 		COM_LoadCacheFile (path, &pic->cache);

@@ -167,6 +167,7 @@ typedef struct
 
 extern const byte *demos_lmp;
 extern const byte *levels_lmp;
+extern const byte *qx_turbo_lmp;		// QuadEXQ: "QX ME" -- QX TURBO ME (NULL when it could not be built)
 extern const byte *qx_continue_lmp;	// QuadEXQ main menu rows
 extern const byte *qx_newgame_lmp;
 
