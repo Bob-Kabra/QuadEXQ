@@ -417,6 +417,7 @@ void CL_UpdateTEnts (void)
 	cbool		sparks = false;
 	int			j;
 	int			beamstyle;	// QuadEXQ
+	float		nearskip;	// QuadEXQ: your own beam, how far ahead of you it starts to show
 #endif  // GLQUAKE_SUPPORTS_QMB
 
 	cl.num_temp_entities = 0;
@@ -507,6 +508,9 @@ void CL_UpdateTEnts (void)
 		VectorCopy (b->start, beamstart);
 		// QuadEXQ: which bolt it is picks the QMB beam's look (0 = bolt2, 1 = bolt: Shambler, 2 = bolt3: Chthon)
 		beamstyle = !strcmp (b->model->name, "progs/bolt3.mdl") ? 2 : !strcmp (b->model->name, "progs/bolt.mdl") ? 1 : 0;
+		// your own, seen from your eyes: it starts under them, at your middle -- the thick ones
+		// would pour out from under the gun, so the first couple of segments are left out
+		nearskip = (b->entity == cl.viewentity_player && !chase_active.value) ? 48 : 0;
 #endif // !GLQUAKE_SUPPORTS_QMB
 
 		d = VectorNormalize(dist);
@@ -527,7 +531,9 @@ void CL_UpdateTEnts (void)
 //				for (j = 0 ; j < 3 ; j++)
 //					beamend[j] += (rand() % 10) - 5;
 
-				QMB_LightningBeam (beamstart, beamend, beamstyle);
+				if (nearskip > 0)
+					nearskip -= 30;		// QuadEXQ: (not this close to your eyes)
+				else QMB_LightningBeam (beamstart, beamend, beamstyle);
 				VectorCopy (beamend, beamstart);
 			}
 			else
