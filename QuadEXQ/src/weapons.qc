@@ -1568,13 +1568,20 @@ void() W_FireBFG =
 void() QX_LGPlasma =
 {
 	local vector	dir;
+	local float		cells, af;
 
+	cells = self.ammo_cells;		// free, as meant: Launchlaser2 (the Ion cannon's) takes a cell a ball --
+	af = self.attack_finished;		// that took 20 a second off the Thunderbolt, down below none -- and
+									// holds the next shot 0.2 s
 	makevectors (self.v_angle);
 	dir = aim (self, 1000);
 	Launchlaser2 (self.origin + '0 0 4', dir, 1000);
 	Launchlaser2 (self.origin + '0 0 5', dir, 950);
 	Launchlaser2 (self.origin + '0 0 6', dir, 900);
 	Launchlaser2 (self.origin + '0 0 7', dir, 850);
+	self.ammo_cells = cells;
+	self.currentammo = cells;
+	self.attack_finished = af;
 };
 
 void() W_FireSuperSpikes =
