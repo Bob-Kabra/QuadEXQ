@@ -347,6 +347,7 @@ float	QX_BUTTON_STEP		= 64;	// func_button spawnflag: shootable (health) and ste
 .float	qx_hurt_next;			// and when that one may hurt it again
 .vector	qx_imins, qx_imaxs;
 float	qx_turbo;			// this map is QX TURBO ME, the endless horde (qx_turbo.qc)
+void() QX_AmmoClamp;		// PlayerPostThink: within what you can carry
 void() QX_TurboWorld;		// worldspawn: is it?
 void() QX_TurboThink;		// every frame: the horde
 void(entity targ) QX_TurboKill;	// a kill scores

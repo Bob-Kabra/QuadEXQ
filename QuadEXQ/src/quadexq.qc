@@ -2484,6 +2484,24 @@ float(entity attacker, entity targ) QX_DamageMult =
 	return m;
 };
 
+// ---------------------------------------------------------------- ammo
+// What you carry stays within what you can carry, whatever put it there
+// (self = the player, PlayerPostThink): the pickups cap it, but the Thunderbolt's
+// plasma once took cells below none (shown as 999).
+void() QX_AmmoClamp =
+{
+	local float c;
+
+	c = FALSE;
+	if (self.ammo_shells > 100)			{ self.ammo_shells = 100; c = TRUE; }
+	if (self.ammo_nails > 200)			{ self.ammo_nails = 200; c = TRUE; }
+	if (self.ammo_rockets > 100)		{ self.ammo_rockets = 100; c = TRUE; }
+	if (self.ammo_cells > QX_CELLS_MAX)	{ self.ammo_cells = QX_CELLS_MAX; c = TRUE; }
+	if (self.ammo_cells < 0)			{ self.ammo_cells = 0; c = TRUE; }
+	if (c)
+		W_SetCurrentAmmo ();
+};
+
 // ---------------------------------------------------------------- revenant
 
 float(string c) QX_CallSpawn =

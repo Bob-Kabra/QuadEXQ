@@ -1260,6 +1260,7 @@ void() PlayerPostThink =
 
 	QX_PlayerUnboost ();	// QuadEXQ: back to engine speed
 	QX_PlayerFrame ();	// QuadEXQ: adrenaline, attack speed, skill timer
+	QX_AmmoClamp ();	// QuadEXQ: never more than you can carry (nor below none)
 
 	fdmg = self.jump_flag;
 // check to see if player landed and play landing sound	
