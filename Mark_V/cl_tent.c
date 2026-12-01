@@ -416,6 +416,7 @@ void CL_UpdateTEnts (void)
 	vec3_t		beamstart, beamend;
 	cbool		sparks = false;
 	int			j;
+	int			beamstyle;	// QuadEXQ
 #endif  // GLQUAKE_SUPPORTS_QMB
 
 	cl.num_temp_entities = 0;
@@ -504,6 +505,8 @@ void CL_UpdateTEnts (void)
 
 #ifdef GLQUAKE_SUPPORTS_QMB
 		VectorCopy (b->start, beamstart);
+		// QuadEXQ: which bolt it is picks the QMB beam's look (0 = bolt2, 1 = bolt: Shambler, 2 = bolt3: Chthon)
+		beamstyle = !strcmp (b->model->name, "progs/bolt3.mdl") ? 2 : !strcmp (b->model->name, "progs/bolt.mdl") ? 1 : 0;
 #endif // !GLQUAKE_SUPPORTS_QMB
 
 		d = VectorNormalize(dist);
@@ -524,7 +527,7 @@ void CL_UpdateTEnts (void)
 //				for (j = 0 ; j < 3 ; j++)
 //					beamend[j] += (rand() % 10) - 5;
 
-				QMB_LightningBeam (beamstart, beamend);
+				QMB_LightningBeam (beamstart, beamend, beamstyle);
 				VectorCopy (beamend, beamstart);
 			}
 			else

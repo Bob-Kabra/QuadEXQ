@@ -266,7 +266,7 @@ void QMB_ParticleExplosion (const vec3_t org);
 void QMB_ColorMappedExplosion (const vec3_t org, int colorStart, int colorLength); // ParticleExplosion2
 void QMB_LavaSplash (const vec3_t org);
 void QMB_TeleportSplash (const vec3_t org);
-void QMB_LightningBeam (const vec3_t start, const vec3_t end);
+void QMB_LightningBeam (const vec3_t start, const vec3_t end, int style); // QuadEXQ: style 0 = bolt2 (the usual), 1 = bolt (Shambler: thicker, brighter), 2 = bolt3 (Chthon: thickest)
 void QMB_LaserFire (const vec3_t start, const vec3_t end);
 
 cbool QMB_FlameModelSetState (entity_t *ent);

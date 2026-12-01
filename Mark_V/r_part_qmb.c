@@ -1814,13 +1814,24 @@ void QMB_LaserFire (const vec3_t start, const vec3_t end)
 }
 
 
-void QMB_LightningBeam (const vec3_t start, const vec3_t end)
+void QMB_LightningBeam (const vec3_t start, const vec3_t end, int style)
 {
 	float	frametime = fabs(cl.ctime - cl.oldtime);
 	color_vec4b_t	color = {120, 140, 255, 0};
 	vec3_t	neworg;
 
 	if (frametime) {
+		// QuadEXQ: the Shambler's bolt (bolt.mdl) thicker and brighter, Chthon's (bolt3.mdl)
+		// thicker still: a wide glow, and a white-hot core on top (the blend adds up)
+		if (style == 2) {
+			color_vec4b_t	glow = {110, 130, 255, 0}, core = {255, 255, 255, 0};
+			AddParticle (p_lightningbeam, start, 1, 240, frametime * 2, glow, end);
+			AddParticle (p_lightningbeam, start, 1, 100, frametime * 2, core, end);
+		} else if (style == 1) {
+			color_vec4b_t	glow = {150, 180, 255, 0}, core = {230, 240, 255, 0};
+			AddParticle (p_lightningbeam, start, 1, 140, frametime * 2, glow, end);
+			AddParticle (p_lightningbeam, start, 1, 55, frametime * 2, core, end);
+		} else
 		AddParticle (p_lightningbeam, start, 1, 80 /*100*/, frametime * 2, color, end);
 		if (qmb_sparks.value && TraceLineN(start, end, neworg, NULL)) {
 			QMB_LightningSplash (neworg);
