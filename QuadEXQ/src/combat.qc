@@ -130,6 +130,10 @@ void(entity targ, entity inflictor, entity attacker, float damage) T_Damage=
 		return;
 	}
 
+// QuadEXQ: the Jet Knight Stalker in lava (QX_MonsterLiquid): nothing hurts it there
+	if (targ.qx_stalk_lava > time)
+		return;
+
 // QuadEXQ: the Cyberdemon boss fight (only your BFG hurts the boss)
 	if (qx_ender_arena)
 	{

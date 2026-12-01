@@ -417,6 +417,16 @@ void(entity m) QX_MonsterLiquid =
 	lvl = QX_LiquidLevel (m);
 	if (!lvl)
 		return;
+	if (m.qx_stalker)
+	if (qx_liq_type == CONTENT_LAVA)
+	{	// the Jet Knight Stalker: lava is where the curse mends it -- unhurt by
+		// anything in there, the damage that builds up to a fall wiped out, and up at once
+		m.qx_stalk_lava = time + 0.3;
+		m.qx_stalk_dmg = 0;
+		if (m.qx_stalk_down > time + 0.5)
+			m.qx_stalk_down = time + 0.5;
+		return;
+	}
 
 	full = m.health;
 	if (m.qx_init)

@@ -367,6 +367,7 @@ float	QX_STALKER_DOWN_SUM	= 400;	// .. and so does this much in all, like a Zomb
 void() QX_StalkerPackDrop;
 .float	qx_stalker;				// the Jet Knight Stalker
 .float	qx_stalk_quad;			// .. with your Quad until then
+.float	qx_stalk_lava;			// .. in lava until then: nothing hurts it (QX_MonsterLiquid)
 .float	qx_stalk_down;			// .. down on the floor until then
 .float	qx_stalk_msg;			// .. its next "UNYIELDING"
 .float	qx_stalk_wind;			// .. winding up until then (long -- then three times as fast)
