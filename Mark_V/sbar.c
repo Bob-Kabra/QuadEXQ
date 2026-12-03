@@ -1769,30 +1769,45 @@ static void QX_CardField (int x_end, int y, const char *s, int len, cbool alt)
 	else		Draw_String (x_end - n * 8, y, buf);
 }
 
+void Sbar_QX_DrawCardRows (int y);
+
 cbool Sbar_QX_DrawCard (void)
 {
-	// column right edges: name is left-aligned at 16
-	static const int col_end[] = { 0, 152, 208, 256, 304 };
-	int i, y;
+	int i, y, qxme;
 
 	if (qx_card_score < 0 || !(cl.stats[STAT_QX_FLAGS] & QX_F_ACTIVE))
 		return false;
 
-	Draw_Pic (64, 24, Draw_CachePic ("gfx/complete.lmp"));
+	// QX ME (qxturbo, shown when you die): no "complete" banner, all of it higher
+	qxme = sv.active && !strcmp (sv.name, "qxturbo");
+	if (!qxme)
+		Draw_Pic (64, 24, Draw_CachePic ("gfx/complete.lmp"));
 
 	// SCORE  1840   (big numbers)
-	y = 56;
+	y = qxme ? 24 : 56;
 	QX_StringAlt (48, y + 8, "SCORE");
 	Sbar_IntermissionNumber (104, y, qx_card_score, 7, 0);
 
-	y = 88;
+	y = qxme ? 56 : 88;
 	for (i = 0; i < qx_card_ntext; i++, y += 10) {
 		const char *s = qx_card_text[i];
 		if (*s == '*')	QX_StringAlt (160 - (int)strlen (s + 1) * 4, y, s + 1);	// a record: in gold
 		else			Draw_String (160 - (int)strlen (s) * 4, y, s);
 	}
 
-	y += 6;
+	Sbar_QX_DrawCardRows (y + 6);
+	return true;
+}
+
+// QuadEXQ: the card's weapon table from y down (the card, and the QX ME boss menu)
+int Sbar_QX_CardRows (void) { return qx_card_nrows; }
+
+void Sbar_QX_DrawCardRows (int y)
+{
+	// column right edges: name is left-aligned at 16
+	static const int col_end[] = { 0, 152, 208, 256, 304 };
+	int i;
+
 	for (i = 0; i < qx_card_nrows && y <= 192; i++, y += 9) {
 		const char *s = qx_card_rows[i];
 		int field = 0;
@@ -1812,7 +1827,49 @@ cbool Sbar_QX_DrawCard (void)
 			s = bar + 1;
 		}
 	}
-	return true;
+}
+
+/*
+===============
+Sbar_DrawQXClock -- QuadEXQ: the QX ME clock, top centre (the progs write qx_me_clock,
+"mm:ss" or "-mm:ss"; empty = no clock).  Red digits once it is past zero.
+===============
+*/
+void Sbar_DrawQXClock (void)
+{
+	const char	*str = qx_me_clock.string;
+	int			len, w, x, color, i;
+
+	if (!str || !str[0] || !sv.active || strcmp (sv.name, "qxturbo"))
+		return;
+	if (cls.signon != SIGNONS || cl.intermission || console1.visible_pct == 1)
+		return;
+
+	color = (str[0] == '-') ? 1 : 0;
+	for (i = 0, w = 0, len = strlen (str); i < len; i++)
+		w += (str[i] == ':') ? 16 : 24;
+
+	Draw_SetCanvas (CANVAS_SCOREBOARD2);
+	x = 160 - w / 2;
+	for (i = 0; i < len; i++) {
+		if (str[i] == ':')						{ Draw_TransPic (x, 4, sb_colon); x += 16; continue; }
+		if (str[i] == '-')						Draw_TransPic (x, 4, sb_nums[color][10]);
+		else if (str[i] >= '0' && str[i] <= '9')	Draw_TransPic (x, 4, sb_nums[color][str[i] - '0']);
+		x += 24;
+	}
+
+	// the kills, small, under it
+	if (qx_me_kills.string[0]) {
+		char kbuf[32];
+		c_snprintf1 (kbuf, "KILLS %s", qx_me_kills.string);
+		QX_StringAlt (160 - (int)strlen (kbuf) * 4, 30, kbuf);
+	}
+
+	// dead: the run's card (the progs filled it: qx_statcard)
+	if (cl.stats[STAT_HEALTH] <= 0) {
+		Draw_SetCanvas (CANVAS_MENU);
+		Sbar_QX_DrawCard ();
+	}
 }
 
 void Sbar_DrawQuadEXQ (void)

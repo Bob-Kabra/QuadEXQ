@@ -27,6 +27,7 @@ CMD_DEF (		Preferences, 			0,		7 * 8, 22 * 8,		34 * 8		)
 CMD_DEF (		Video, 					0,		6 * 8,		0,		34 * 8		)
 CMD_DEF (	Help, 						0,			0,		0,		0			)
 CMD_DEF (	Quit, 						0,			0,		0,		0			)
+CMD_DEF (	QXBonus, 					0,			0,		0,		0			)	// QuadEXQ: QX ME, a boss down: pick a bonus
 
 //==================================
 CMD_DEF ( Dialog, 						0,			0,		0,		0			)

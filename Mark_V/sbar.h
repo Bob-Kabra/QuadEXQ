@@ -46,6 +46,9 @@ void Sbar_IntermissionOverlay (void);
 void Sbar_FinaleOverlay (void);
 
 void Sbar_DrawQuadEXQ (void);
+void Sbar_DrawQXClock (void);	// QuadEXQ: QX ME clock
+void Sbar_QX_DrawCardRows (int y);	// QuadEXQ: the card's weapon table (QX ME boss menu)
+int Sbar_QX_CardRows (void);
 // QuadEXQ: adrenaline / PlayerSkill / jet / boss HUD, called every frame by screen
 
 #endif // ! __SBAR_H__

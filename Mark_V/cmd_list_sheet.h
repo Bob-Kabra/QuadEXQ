@@ -155,6 +155,7 @@ CMD_DEF (M_Init      , DEP_CLIENT  , "menu_main"                 , Mnu_Main_Ente
 CMD_DEF (M_Init      , DEP_CLIENT  , "menu_multiplayer"          , Mnu_MultiPlayer_Enter_f		, "Display the multiplayer menu."			)
 CMD_DEF (M_Init      , DEP_CLIENT  , "menu_options"              , Mnu_Options_Enter_f			, "Display the options menu."			)
 CMD_DEF (M_Init      , DEP_CLIENT  , "menu_quit"                 , Mnu_Quit_Enter_f				, "Display the exit game menu."			)
+CMD_DEF (M_Init      , DEP_CLIENT  , "qx_bonus"                  , Mnu_QXBonus_Enter_f			, "QuadEXQ (used by the progs): qx_bonus \"what you got\" \"bonus 1\" \"bonus 2\" \"bonus 3\" -- the QX ME boss menu; the pick goes in qx_bonus_pick."			)
 CMD_DEF (M_Init      , DEP_CLIENT  , "menu_save"                 , Mnu_Save_Enter_f				, "Display the save game menu."			)
 CMD_DEF (M_Init      , DEP_CLIENT  , "menu_setup"                , Mnu_PlayerSetup_Enter_f		, "Display the menu for player settings."			)
 CMD_DEF (M_Init      , DEP_CLIENT  , "menu_singleplayer"         , Mnu_SinglePlayer_Enter_f		, "Display the single-player menu."			)

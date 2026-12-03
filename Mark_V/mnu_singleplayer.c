@@ -92,6 +92,9 @@ static void QX_Do_Continue_ (void)
 // newgame_map if set, otherwise start.
 
 #define QX_PICK_MAX		16
+static int	qx_me_active;			// QuadEXQ: the QX ME mode list is showing
+static int	qx_me_saved_cursor;
+static void QX_Me_Draw (void);
 static int	qx_pick_active;			// the main menu is showing the list
 static int	qx_pick_count;
 static char	qx_pick[QX_PICK_MAX][MAX_QPATH_64];
@@ -218,6 +221,10 @@ LOCAL_EVENT (Draw) (void)
 		QX_Pick_Draw ();
 		return;
 	}
+	if (qx_me_active) {
+		QX_Me_Draw ();
+		return;
+	}
 
 	// Hotspots are numbered in draw order, so Continue comes first
 	if (qx_has_continue) {
@@ -256,7 +263,59 @@ LOCAL_EVENT (Draw) (void)
 
 }
 
-// QuadEXQ: QX TURBO ME -- straight to the endless horde (the map runs it)
+// QuadEXQ: QX ME -- a small list of modes, then the map (the progs read qx_me_mode)
+static int	qx_me_mode_picked;
+static const char *qx_me_names[] = { "TURBO", "MEGA", "CLASSIC" };
+static const int qx_me_modes[] = { 1, 2, 0 };
+static const char *qx_me_notes[] = {
+	"Bosses bring the weapons. 15:00 to live.",
+	"Coming soon.",
+	"The endless horde. One life."
+};
+#define QX_ME_COUNT 3
+
+static void QX_Do_Turbo_ (void);
+
+static void QX_Me_Leave (void)
+{
+	qx_me_active = false;
+	local_menu->cursor = qx_me_saved_cursor;
+	if (local_menu->cursor >= LOCAL_ITEMS_COUNT)
+		local_menu->cursor = 0;
+}
+
+static void QX_Me_Start (int which)
+{
+	if (qx_me_modes[which] == 2)
+		return;		// MEGA: not yet
+	qx_me_mode_picked = qx_me_modes[which];
+	qx_me_active = false;
+	if (sv.active)	Mnu_Dialog_Modal_YesNo (QX_Do_Turbo_, NULL, "Leave this game for" NEWLINE "QX ME %s?", qx_me_names[which]);
+	else			QX_Do_Turbo_ ();
+}
+
+static void QX_Me_Draw (void)
+{
+	int i, y = 56;
+
+	if (qx_turbo_lmp)	M_DrawTransPic (72, 28, Draw_CachePic ("gfx/qx_turbo.lmp"), NO_HOTSPOTS_0, USE_IMAGE_SIZE_NEG1, USE_IMAGE_SIZE_NEG1);
+	else				M_PrintWhite (72, 36, "QX ME");
+	Hotspots_Add (72, y, 24 * 8, QX_ME_COUNT * 8, QX_ME_COUNT, hotspottype_button);
+	for (i = 0; i < QX_ME_COUNT; i++, y += 8) {
+		const char *s = qx_me_modes[i] == 2 ? "MEGA   (coming soon)" : qx_me_names[i];
+		if (i == local_menu->cursor)	M_PrintWhite (80, y, s);
+		else							M_Print (80, y, s);
+	}
+	M_DrawCharacter (68, 56 + local_menu->cursor * 8, 12 + ((int)(realtime * 4) & 1));
+	M_Print (72, y + 8, qx_me_notes[local_menu->cursor]);
+	if (qx_me_modes[local_menu->cursor] == 1 && qx_me_turbo_best.value > 0)
+		M_Print (72, y + 20, va("Best %d  (%d:%02d)", (int)qx_me_turbo_best.value, (int)qx_me_turbo_besttime.value / 60, (int)qx_me_turbo_besttime.value % 60));
+	else if (qx_me_modes[local_menu->cursor] == 0 && qx_turbo_best.value > 0)
+		M_Print (72, y + 20, va("Best %d  (%d:%02d)", (int)qx_turbo_best.value, (int)qx_turbo_besttime.value / 60, (int)qx_turbo_besttime.value % 60));
+	M_Print (72, y + 36, "Enter: start   Esc: back");
+}
+
+// QuadEXQ: QX ME -- straight to the horde field (the map and qx_me_mode run it)
 static void QX_Do_Turbo_ (void)
 {
 	if (sv.active)
@@ -268,6 +327,7 @@ static void QX_Do_Turbo_ (void)
 	Cbuf_AddTextLine ("deathmatch 0");
 	Cbuf_AddTextLine ("coop 0");
 	Cbuf_AddTextLine ("resetcvar sv_progs");
+	Cbuf_AddTextLinef ("qx_me_mode %d", qx_me_mode_picked);
 	Cbuf_AddTextLine ("map qxturbo");
 }
 
@@ -305,6 +365,16 @@ LOCAL_EVENT (KeyPress) (key_scancode_e key, int hotspot)
 		}
 		return;
 	}
+	if (qx_me_active) {
+		switch (key) {
+		default:				// Nothing
+		case_break K_ESCAPE:	MENU_ROW_CHANGE_HARD_SOUND (); QX_Me_Leave ();
+		case_break K_DOWNARROW:	MENU_ROW_CHANGE_HARD_SOUND (); if (++local_menu->cursor >= QX_ME_COUNT) local_menu->cursor = 0;
+		case_break K_UPARROW:	MENU_ROW_CHANGE_HARD_SOUND (); if (--local_menu->cursor < 0) local_menu->cursor = QX_ME_COUNT - 1;
+		case_break K_ENTER:		QX_Me_Start (local_menu->cursor);
+		}
+		return;
+	}
 
 	switch (key) {
 	default:				// Nothing
@@ -322,8 +392,9 @@ LOCAL_EVENT (KeyPress) (key_scancode_e key, int hotspot)
 		case_break opt_load_2:		Mnu_Load_Enter_f (NULL);
 		case_break opt_save_3:		Mnu_Save_Enter_f (NULL); // Remember this might get "blocked" if not running a single player game
 		case_break opt_levels_4:	Mnu_Levels_Enter_f (NULL);
-		case_break opt_turbo_5:		if (sv.active)	Mnu_Dialog_Modal_YesNo (QX_Do_Turbo_, NULL, "Leave this game for" NEWLINE "QX ME?");
-									else			QX_Do_Turbo_ ();
+		case_break opt_turbo_5:		qx_me_saved_cursor = local_menu->cursor;	// QuadEXQ: pick the QX ME mode first
+									qx_me_active = true;
+									local_menu->cursor = 0;
 		} // end switch (item)
 	} // end switch (key)
 }
@@ -336,6 +407,7 @@ LOCAL_EVENT (KeyPress) (key_scancode_e key, int hotspot)
 LOCAL_EVENT (Enter_f) (lparse_t *unused)
 {
 	qx_pick_active = false;
+	qx_me_active = false;
 	QX_Continue_Scan ();	// a new autosave may exist since last time
 	Key_SetDest (key_menu); Menu_SetDest (LOCAL_MENU_STATE);
 }
@@ -350,3 +422,77 @@ LOCAL_EVENT (InitOnce) (menux_t *self)
 	self->cursor_solid_count = COUNT_FLUID_NEG1; // Can change upon gamedir change
 }
 
+
+
+//=============================================================================
+/* QuadEXQ: QX ME BOSS MENU -- a boss down: the game stops (a menu is up), the
+   weapon you got, three bonuses to pick from, your weapons so far.
+   The progs: "qx_bonus <got> <b1> <b2> <b3>"; the pick -> qx_bonus_pick 1-3 */
+
+#undef LOCAL_MENU_STATE
+#undef LOCAL_EVENT
+#undef LOCAL_ITEMS_COUNT
+#define LOCAL_MENU_STATE		menu_state_QXBonus
+#define LOCAL_EVENT(NAME)		void Mnu_ ## QXBonus ## _ ## NAME
+#define	LOCAL_ITEMS_COUNT		3
+
+static char qx_bonus_got[40];
+static char qx_bonus_opt[3][40];
+
+LOCAL_EVENT (Draw) (void)
+{
+	int i, y = 28;
+
+	M_PrintWhite (160 - 9 * 4, y, "BOSS DOWN");
+	y += 12;
+	if (qx_bonus_got[0]) {
+		char buf[64];
+		c_snprintf1 (buf, "you get the %s", qx_bonus_got);
+		M_Print (160 - (int)strlen (buf) * 4, y, buf);
+		y += 12;
+	}
+	y += 4;
+	M_PrintWhite (160 - 8 * 4, y, "PICK ONE");
+	y += 12;
+	Hotspots_Add (40, y, 240, LOCAL_ITEMS_COUNT * 10, LOCAL_ITEMS_COUNT, hotspottype_button);
+	for (i = 0; i < LOCAL_ITEMS_COUNT; i++, y += 10) {
+		if (i == local_menu->cursor)	M_PrintWhite (56, y, qx_bonus_opt[i]);
+		else							M_Print (56, y, qx_bonus_opt[i]);
+	}
+	M_DrawCharacter (44, y - (LOCAL_ITEMS_COUNT - local_menu->cursor) * 10, 12 + ((int)(realtime * 4) & 1));
+
+	if (Sbar_QX_CardRows () > 1)	// (your weapons, once there's something to show)
+		Sbar_QX_DrawCardRows (y + 10);
+}
+
+LOCAL_EVENT (KeyPress) (key_scancode_e key, int hotspot)
+{
+	switch (key) {
+	default:				// Nothing (no Esc: pick one)
+	case_break K_DOWNARROW:	MENU_ROW_CHANGE_HARD_SOUND (); if (++local_menu->cursor >= LOCAL_ITEMS_COUNT) local_menu->cursor = 0;
+	case_break K_UPARROW:	MENU_ROW_CHANGE_HARD_SOUND (); if (--local_menu->cursor < 0) local_menu->cursor = LOCAL_ITEMS_COUNT - 1;
+	case_break K_ENTER:
+		Cvar_SetValueQuick (&qx_bonus_pick, local_menu->cursor + 1);
+		sMenu.entersound = true;
+		M_Exit ();
+		Key_SetDest (key_game);
+	}
+}
+
+LOCAL_EVENT (Enter_f) (lparse_t *line)
+{
+	int i;
+
+	if (!sv.active || !line || line->count < 5)
+		return;
+	c_strlcpy (qx_bonus_got, line->args[1]);
+	for (i = 0; i < 3; i++)
+		c_strlcpy (qx_bonus_opt[i], line->args[2 + i]);
+	Key_SetDest (key_menu); Menu_SetDest (LOCAL_MENU_STATE);
+	local_menu->cursor = 0;
+}
+
+LOCAL_EVENT (InitOnce) (menux_t *self)
+{
+	self->cursor_solid_count = LOCAL_ITEMS_COUNT;
+}

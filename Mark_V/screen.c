@@ -1734,6 +1734,7 @@ void SCR_UpdateScreen (void)
 			SCR_DrawCrosshair ();  // Baker:moved
 			Sbar_Draw ();
 			Sbar_DrawQuadEXQ (); // QuadEXQ HUD
+			Sbar_DrawQXClock (); // QuadEXQ: QX ME clock
 			if (qx_rt > 0)
 				QX_Retro_Apply (qx_rt);
 		}
