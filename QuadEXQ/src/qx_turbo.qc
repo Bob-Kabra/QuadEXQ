@@ -495,6 +495,16 @@ void() QX_TurboCardRows =
 	}
 };
 
+// (a test: impulse 160) the clock 2 minutes on -- the run sets no record
+void() QX_TurboSkip =
+{
+	if (!qx_turbo || qx_turbo_over || !qx_turbo_t0 || time < qx_turbo_t0)
+		return;
+	qx_turbo_t0 = qx_turbo_t0 - 120;
+	localcmd ("qx_cheat\n");
+	sprint (self, "QX ME test: the clock 2 minutes on (no record for this run)\n");
+};
+
 // you died (QX_PlayerDied, self = you): the run is over
 void() QX_TurboDied =
 {

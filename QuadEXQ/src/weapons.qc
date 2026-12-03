@@ -2547,6 +2547,8 @@ void() ImpulseCommands =
 	if (self.impulse == 159)		// QuadEXQ: test the Jet Knight Stalker -- a raging slipgate in front of you
 	if (!deathmatch && !coop)
 		QX_StalkerTest ();
+	if (self.impulse == 160)		// QuadEXQ: test QX ME -- the clock 2 minutes on (no record)
+		QX_TurboSkip ();
 	if (self.impulse == 151)		// QuadEXQ: reset PlayerSkill
 	{
 		QX_SetSkill (QX_StartSkill ());
