@@ -945,6 +945,20 @@ float(float amin, float amax, float bmin, float bmax) QX_AxisGap =
 
 // An enemy right in your face (box gap < QX_MELEE_GAP) gets the axe / fist
 // automatically. Your weapon stays selected, but you can't shoot meanwhile.
+// an auto swing / a swat is over: the real weapon back in your hands.
+// QX_PlayerFrame does it -- and W_Attack, first: with the fire button held,
+// the next shot came in the same frame (W_WeaponFrame runs before
+// QX_PlayerFrame) and pushed attack_finished on, so the swing never ended:
+// you kept shooting with the fist / axe model up (a held Thunderbolt: for good)
+void() QX_MeleeEnd =
+{
+	if (self.qx_meleeing == 2)
+	if (self.invincible_finished <= time)	// (the pentagram keeps its own light)
+		self.effects = self.effects - (self.effects & EF_DIMLIGHT);
+	self.qx_meleeing = 0;
+	W_SetCurrentAmmo ();
+};
+
 void() QX_AutoMelee =
 {
 	local entity e, best;
@@ -1388,13 +1402,7 @@ void() QX_PlayerFrame =
 	// end of an auto melee swing: bring the real weapon back
 	if (self.qx_meleeing)
 	if (time >= self.attack_finished)
-	{
-		if (self.qx_meleeing == 2)
-		if (self.invincible_finished <= time)	// (the pentagram keeps its own light)
-			self.effects = self.effects - (self.effects & EF_DIMLIGHT);
-		self.qx_meleeing = 0;
-		W_SetCurrentAmmo ();
-	}
+		QX_MeleeEnd ();
 
 	rdt = frametime;			// real seconds this frame
 	if (qx_timescale > 0)

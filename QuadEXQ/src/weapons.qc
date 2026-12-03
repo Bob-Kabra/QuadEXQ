@@ -2059,6 +2059,8 @@ void() W_Attack =
 	local	float	r;
 	local	vector dir;
 	
+	if (self.qx_meleeing)
+		QX_MeleeEnd ();		// QuadEXQ: an auto swing / swat just ended: your weapon first
 	if (!W_CheckNoAmmo ())
 		return;
 

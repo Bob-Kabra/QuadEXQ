@@ -294,6 +294,7 @@ void(entity p) QX_QuadCheater;
 void()	QX_StatInterFrame;
 void(float s) QX_SetTimescale;
 void()	QX_AutoMelee;
+void()	QX_MeleeEnd;		// an auto swing / swat is over: the real weapon back
 void(float v) QX_SetSkill;
 float() QX_StartSkill;
 void(float g) QX_GainSkill;
