@@ -405,22 +405,21 @@ string() QX_TurboDeathLine =
 	{	// (past zero: you won, and then you didn't)
 		r = floor (random () * 4);
 		if (r < 1)	return "CLEARED. THEN GIBBED.";
-		if (r < 2)	return "WINNER. ALSO MEAT.";
+		if (r < 2)	return "OVERTIME IS HARD";
 		if (r < 3)	return "THE DELTA SAYS HI";
 		return "TOO MANY STALKERS";
 	}
-	r = floor (random () * 12);
+	r = floor (random () * 11);
 	if (r < 1)	return "THE END?";
-	if (r < 2)	return "QUAD LACK ISSUE";
-	if (r < 3)	return "SKILL ISSUE";
+	if (r < 2)	return "QUAD LACK ISSUE?";
+	if (r < 3)	return "NO QUAD, NO GLORY";
 	if (r < 4)	return "GIBBED. AGAIN.";
-	if (r < 5)	return "YOU ARE MEAT";
-	if (r < 6)	return "NOT ENOUGH ROCKETS";
-	if (r < 7)	return "RAGE QUIT LOADING...";
-	if (r < 8)	return "SHUB SAYS HI";
-	if (r < 9)	return "OOPS, ALL GRUNTS";
-	if (r < 10)	return "TRY STRAFE JUMPING";
-	if (r < 11)	return "YOUR GIBS ARE CHUNKY";
+	if (r < 5)	return "NOT ENOUGH ROCKETS";
+	if (r < 6)	return "RAGE QUIT LOADING...";
+	if (r < 7)	return "SHUB SAYS HI";
+	if (r < 8)	return "OOPS, ALL GRUNTS";
+	if (r < 9)	return "TRY STRAFE JUMPING";
+	if (r < 10)	return "INSERT COIN";
 	return "RESPAWN, COWARD";
 };
 
