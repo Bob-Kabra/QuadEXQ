@@ -1376,6 +1376,8 @@ void() DropBackpack =
 
 	if (!(self.ammo_shells + self.ammo_nails + self.ammo_rockets + self.ammo_cells))
 		return;	// nothing in it
+	if (qx_rogue)
+		return;	// QuadEXQ: QX ME TURBO -- your ammo never runs out: no backpacks
 
 	item = spawn();
 	item.origin = self.origin - '0 0 24';

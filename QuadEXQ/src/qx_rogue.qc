@@ -1,0 +1,716 @@
+/*
+QX ME TURBO (the code calls it ROGUE): the horde field (qxturbo.bsp) with no
+weapons lying around.
+
+You come in with the axe and the shotgun (and no knights till you have the
+nailgun). Every 90 seconds (game time: bullet time stretches it) a BOSS
+comes through a slipgate, and each boss you kill hands you the next weapon:
+SSG, NG, SNG, GL, RL, LG, then the Golden Left Hand. At 12:00 the Jet Knight
+Stalker comes as a boss with two scouts -- in pieces, it leaves you the Quad
+for good. At 13:30 the BFG fiend -- killed, it leaves you nothing but the
+BFG. At 15:00 (the clock hits zero) the run is CLEARED, the Cyber Delta comes
+in, and from then on more of them, and Stalkers by the dozen. The clock runs
+on into the red.
+
+The horde itself is QX ME CLASSIC's (qx_turbo.qc), only slower to grow: the
+weak ones first, everything by the end.
+*/
+
+float	qx_rogue_wmask;			// the weapons you've won (IT_ bits)
+float	qx_rogue_next;			// the next boss (run time, seconds)
+float	qx_rogue_wave;			// bosses come so far
+float	qx_rogue_quad;			// the Stalker's down: the Quad for good
+float	qx_rogue_bfg;			// the BFG fiend's down: the BFG and nothing else
+float	qx_rogue_delta_next;		// (past zero) the next Cyber Delta
+float	qx_rogue_jks_next;		// (past zero) the next Stalker
+float	qx_rogue_jks_wait;		// the boss Stalker is on its way: give it scouts when it's out
+
+float	QX_ROGUE_EVERY		= 90;	// a boss every 90 seconds
+float	QX_ROGUE_END		= 900;	// 15:00: the clock hits zero
+float	QX_ROGUE_JKS_AT		= 720;	// 12:00
+float	QX_ROGUE_FIEND_AT	= 810;	// 13:30
+float	QX_ROGUE_WEAPONS	= 127;	// SG .. LG (the IT_ bits a run can be kept from)
+
+// worldspawn (QX_TurboWorld): the extra monsters a ROGUE run brings
+void() QX_RogueWorld =
+{
+	qx_rogue = (qx_turbo && cvar ("qx_me_mode") == 1);
+	qx_rogue_wmask = IT_AXE | IT_SHOTGUN;
+	qx_rogue_next = QX_ROGUE_EVERY;
+	qx_rogue_wave = 0;
+	qx_rogue_won = 0;
+	qx_rogue_quad = 0;
+	qx_rogue_bfg = 0;
+	qx_rogue_cleared = 0;
+	qx_rogue_jks_wait = 0;
+	if (!qx_rogue)
+		return;
+	// PlayerSkill: a fixed 50 for the run. Yours (the cvar) is left as it is:
+	// QX_SetSkill and the sync in StartFrame don't write it in a TURBO run
+	qx_lasttier = floor (QX_ROGUE_SKILL / 10);	// (no "PlayerSkill up" banner for it)
+	QX_SetSkill (QX_ROGUE_SKILL);
+	qx_exq_skill = QX_ExqSkillFor (qx_pskill);
+	skill = qx_exq_skill;
+	QX_PrecacheMonster ("monster_demon2");
+	QX_PrecacheMonster ("monster_me");
+	qx_rogue_cyber = TRUE;			// (monster_cyber: the real one, here)
+	QX_PrecacheMonster ("monster_cyber");
+	qx_rogue_cyber = FALSE;
+};
+
+// the start: no weapons on the field (they come from the bosses), no ammo
+// (yours never runs out), no Megahealth (a plain health box instead)
+void() QX_RogueStart =
+{
+	local entity e, n;
+
+	e = nextent (world);
+	while (e)
+	{
+		n = nextent (e);
+		if (e.touch == weapon_touch || e.touch == ammo_touch)
+			remove (e);		// (ammo too: yours never runs out)
+		else if (e.touch == health_touch && e.healtype == 2)
+		{	// (no Megahealth: the boss menu has the big heals -- a plain 25)
+			setmodel (e, "maps/b_bh25.bsp");
+			setsize (e, '0 0 0', '32 32 56');
+			e.noise = "items/health1.wav";
+			e.healamount = 25;
+			e.healtype = 1;
+		}
+		e = n;
+	}
+};
+
+// the horde's clock: TURBO grows slower (everything is out by ~11 minutes)
+float(float t) QX_RogueHordeT =
+{
+	if (!qx_rogue)
+		return t;
+	if (t >= QX_ROGUE_END)
+		return t / 2.5 + 300;		// past zero: all out
+	return t / 2.5;
+};
+
+string(float n) QX_RogueBossClass =
+{
+	if (n == 1) return "monster_ogre";
+	if (n == 2) return "monster_demon1";
+	if (n == 3) return "monster_hell_knight";
+	if (n == 4) return "monster_shalrath";
+	if (n == 5) return "monster_shambler";
+	if (n == 6) return "monster_enforcertank";
+	return "monster_me";
+};
+
+string(float n) QX_RogueBossName =
+{
+	if (n == 1) return "OGRE";
+	if (n == 2) return "FIEND";
+	if (n == 3) return "DEATH KNIGHT";
+	if (n == 4) return "VORE";
+	if (n == 5) return "SHAMBLER";
+	if (n == 6) return "TANK ENFORCER";
+	if (n == 7) return "MEGA ENFORCER";
+	if (n == 8) return "JET KNIGHT STALKER";
+	return "BFG FIEND";
+};
+
+// a boss through a slipgate, far from you (self is kept)
+entity(entity p, string c) QX_RogueSpawn =
+{
+	local entity s, m, oself;
+	local float ok;
+
+	s = QX_TurboSpot (p);
+	if (!s)
+		return world;
+	m = spawn ();
+	m.classname = c;
+	m.qx_spawnclass = c;
+	setorigin (m, s.origin + '0 0 8');
+	m.angles_y = vectoyaw (p.origin - s.origin);
+	m.qx_home = m.origin;
+	m.qx_homeang = m.angles;
+	m.qx_gen = 2;				// never comes back
+	m.qx_hunt = 1;
+	oself = self;
+	self = m;
+	qx_respawning = TRUE;
+	ok = QX_CallSpawn (c);
+	qx_respawning = FALSE;
+	self = oself;
+	if (!ok)
+	{
+		remove (m);
+		return world;
+	}
+	spawn_tfog (m.origin);
+	return m;
+};
+
+// make m a boss: elite, sparkling, scouts (the campaign's QX_PickBoss)
+void(entity m, float n) QX_RogueMakeBoss =
+{
+	local entity oself;
+
+	m.qx_rogue_boss = n;
+	m.qx_isboss = 1;
+	m.qx_revenant = 0;
+	m.qx_announced = 0;
+	oself = self;
+	self = m;
+	if (!self.qx_elite)
+		QX_MakeElite ();
+	self.effects = self.effects | EF_BRIGHTFIELD;
+	self.qx_tier = 0;			// HP again, with the boss factor
+	self = oself;
+	qx_boss = m;
+	QX_SpawnScouts (m);
+};
+
+// (FALSE: no room for it just now -- it tries again in a moment)
+float(entity p, float n) QX_RogueBossIn =
+{
+	local entity m;
+	local string c;
+
+	if (n == 9)
+		c = "monster_demon2";
+	else
+		c = QX_RogueBossClass (n);
+	m = QX_RogueSpawn (p, c);
+	if (!m)
+		return FALSE;
+	QX_RogueMakeBoss (m, n);
+	sound (world, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NONE);
+	if (n == 9)
+		QX_Center (p, "!! BOSS !!\n\nthe BFG FIEND\n\nkill it: the BFG is yours\n(and nothing else)", "", "", "");
+	else
+		QX_Center (p, "!! BOSS !!\n\n", QX_RogueBossName (n), "\n\nkill it for a new weapon", "");
+	QX_Msg (p, "BOSS: ", QX_RogueBossName (n), "\n", "");
+	return TRUE;
+};
+
+// the Stalker as a boss: its slipgate opens near you; scouts when it's out
+float(entity p) QX_RogueStalkerIn =
+{
+	local float i;
+
+	qx_stalk_clear = TRUE;
+	i = 0;
+	while (i < 24)
+	{
+		if (QX_StalkerSpotAt (p, p.v_angle_y + crandom () * 35, 300 + random () * 150))
+		{
+			qx_stalk_clear = FALSE;
+			QX_StalkerCall (p, qx_stalk_spot, 3);
+			return TRUE;
+		}
+		i = i + 1;
+	}
+	qx_stalk_clear = FALSE;
+	i = 0;
+	while (i < 24)
+	{
+		if (QX_StalkerSpotAt (p, random () * 360, 250 + random () * 400))
+		{
+			QX_StalkerCall (p, qx_stalk_spot, 3);
+			return TRUE;
+		}
+		i = i + 1;
+	}
+	return FALSE;
+};
+
+float() QX_RogueStalkers =
+{
+	local entity e;
+	local float n;
+
+	n = 0;
+	e = find (world, classname, "monster_knight");
+	while (e)
+	{
+		if (e.qx_stalker && e.health > 0)
+			n = n + 1;
+		e = find (e, classname, "monster_knight");
+	}
+	e = find (world, classname, "qx_revive");
+	while (e)
+	{
+		if (e.qx_stalker)
+			n = n + 1;
+		e = find (e, classname, "qx_revive");
+	}
+	return n;
+};
+
+// the boss Stalker is out of its slipgate: the boss mark and its two scouts
+void() QX_RogueStalkerTag =
+{
+	local entity e;
+	local string c;
+
+	e = find (world, classname, "monster_knight");
+	while (e)
+	{
+		if (e.qx_stalker && e.health > 0 && !e.qx_rogue_boss)
+		{
+			qx_rogue_jks_wait = 0;
+			e.qx_rogue_boss = 8;
+			e.effects = e.effects | EF_BRIGHTFIELD;
+			c = e.qx_spawnclass;
+			e.qx_spawnclass = "monster_hell_knight";	// its scouts: death knights
+			QX_SpawnScouts (e);
+			e.qx_spawnclass = c;
+			return;
+		}
+		e = find (e, classname, "monster_knight");
+	}
+};
+
+// a Cyber Delta (past zero)
+void(entity p) QX_RogueDelta =
+{
+	local entity m;
+
+	qx_rogue_cyber = TRUE;
+	m = QX_RogueSpawn (p, "monster_cyber");
+	qx_rogue_cyber = FALSE;
+	if (!m)
+		return;
+	m.netname = "CYBER DELTA";
+	m.skin = 1;
+	m.effects = m.effects | EF_BRIGHTFIELD;
+	sound (world, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NONE);
+	QX_Msg (p, "Another CYBER DELTA came through.\n", "", "", "");
+};
+
+float() QX_RogueDeltas =
+{
+	local entity e;
+	local float n;
+
+	n = 0;
+	e = find (world, classname, "monster_cyber");
+	while (e)
+	{
+		if (e.health > 0)
+			n = n + 1;
+		e = find (e, classname, "monster_cyber");
+	}
+	return n;
+};
+
+// the BFG ball bursts (BFG_touch, your shot): a bolt to every monster in sight
+// of it, near enough -- each bolt its own beam (one entity draws one beam)
+float	QX_ROGUE_STORM_N	= 15;	// bolts at most
+float	QX_ROGUE_STORM_R	= 700;	// how far
+float	QX_ROGUE_STORM_DMG	= 400;	// a bolt (the Quad's x4 on top)
+
+void(vector org, entity who) QX_RogueBFGStorm =
+{
+	local entity e, b;
+	local float n;
+	local vector to;
+
+	n = 0;
+	e = findradius (org, QX_ROGUE_STORM_R);
+	while (e && n < QX_ROGUE_STORM_N)
+	{
+		if (e.flags & FL_MONSTER)
+		if (e.health > 0 && e.takedamage)
+		{
+			to = e.origin + (e.mins + e.maxs) * 0.5;
+			traceline (org, to, TRUE, world);
+			if (trace_fraction == 1)
+			{
+				b = spawn ();		// the beam's own entity (gone in a moment)
+				setorigin (b, org);
+				b.think = SUB_Remove;
+				b.nextthink = time + 0.3;
+				WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
+				WriteByte (MSG_BROADCAST, TE_LIGHTNING2);
+				WriteEntity (MSG_BROADCAST, b);
+				WriteCoord (MSG_BROADCAST, org_x);
+				WriteCoord (MSG_BROADCAST, org_y);
+				WriteCoord (MSG_BROADCAST, org_z);
+				WriteCoord (MSG_BROADCAST, to_x);
+				WriteCoord (MSG_BROADCAST, to_y);
+				WriteCoord (MSG_BROADCAST, to_z);
+				particle (to, '0 0 100', 225, 40);
+				T_Damage (e, who, who, QX_ROGUE_STORM_DMG);
+				n = n + 1;
+			}
+		}
+		e = e.chain;
+	}
+	if (n)
+		sound (who, CHAN_AUTO, "weapons/zap.wav", 1, ATTN_NORM);
+};
+
+// 15:00: every monster on the field in pieces (no rewards from it), a breather
+void(entity p) QX_RogueWipe =
+{
+	local entity e;
+
+	e = nextent (world);
+	while (e)
+	{
+		if (e.flags & FL_MONSTER)
+		if (e.health > 0)
+		{
+			e.qx_rogue_boss = 0;		// (a boss still up: no reward for this)
+			e.qx_revenant = 0;		// (and nothing comes back)
+			e.qx_gen = 2;
+			e.qx_stalk_lava = 0;
+			e.takedamage = DAMAGE_AIM;	// (shields too)
+			T_Damage (e, p, p, 50000);
+		}
+		e = nextent (e);
+	}
+	stuffcmd (p, "bf\n");
+	sound (world, CHAN_AUTO, "weapons/r_exp3.wav", 1, ATTN_NONE);
+};
+
+// --- the boss menu: a boss down, the game stops (the QX engine's menu),
+// you pick one of three bonuses.  (Another engine: one of them at random.)
+float	qx_rogue_offer;			// waiting for a pick
+float	qx_rogue_offer_at;		// (re-open it if the menu went away)
+float	qx_rogue_o1, qx_rogue_o2, qx_rogue_o3;
+string	qx_rogue_got;			// what the boss gave you
+
+float	QX_RB_COUNT	= 8;
+
+string(float b) QX_RBName =
+{
+	if (b == 1) return "MAX HEALTH +25";
+	if (b == 2) return "DAMAGE +15%";
+	if (b == 3) return "REGEN +1 HP/s";
+	if (b == 4) return "LIFESTEAL +3%";
+	if (b == 5) return "RED ARMOR";
+	if (b == 6) return "MEGAHEALTH";
+	if (b == 7) return "ADRENALINE FULL";
+	return "QUAD 30 SECONDS";
+};
+
+float(float a, float b) QX_RBPick =	// one not a or b
+{
+	local float r, n;
+
+	n = QX_RB_COUNT;
+	if (qx_rogue_quad)
+		n = n - 1;			// (the Quad for good already: no QUAD 30)
+	r = 1 + floor (random () * n);
+	while (r == a || r == b)
+	{
+		r = r + 1;
+		if (r > n)
+			r = 1;
+	}
+	return r;
+};
+
+void(entity p, float b) QX_RBApply =
+{
+	local entity oself;
+
+	if (b == 1)
+	{
+		p.max_health = p.max_health + 25;
+		p.health = p.health + 25;
+	}
+	else if (b == 2)
+		p.qx_rb_dmg = p.qx_rb_dmg + 0.15;
+	else if (b == 3)
+		p.qx_rb_regen = p.qx_rb_regen + 1;
+	else if (b == 4)
+		p.qx_rb_steal = p.qx_rb_steal + 0.03;
+	else if (b == 5)
+	{
+		p.armortype = 0.8;
+		p.armorvalue = 200;
+		p.items = p.items - (p.items & (IT_ARMOR1 | IT_ARMOR2 | IT_ARMOR3)) + IT_ARMOR3;
+	}
+	else if (b == 6)
+	{
+		if (p.health < 250)
+			p.health = 250;
+	}
+	else if (b == 7)
+		p.qx_adren = 100;
+	else
+	{
+		p.items = p.items | IT_QUAD;
+		if (p.super_damage_finished < time + 30)
+			p.super_damage_finished = time + 30;
+		p.super_time = 1;
+	}
+	sound (p, CHAN_ITEM, "items/armor1.wav", 1, ATTN_NORM);
+	QX_Msg (p, "BONUS: ", QX_RBName (b), "\n", "");
+	oself = self;
+	self = p;
+	stuffcmd (self, "bf\n");
+	self = oself;
+};
+
+void(entity p) QX_RogueMenu =		// (re)open it
+{
+	qx_rogue_offer_at = time + 0.5;
+	stuffcmd (p, "qx_bonus \"");
+	stuffcmd (p, qx_rogue_got);
+	stuffcmd (p, "\" \"");
+	stuffcmd (p, QX_RBName (qx_rogue_o1));
+	stuffcmd (p, "\" \"");
+	stuffcmd (p, QX_RBName (qx_rogue_o2));
+	stuffcmd (p, "\" \"");
+	stuffcmd (p, QX_RBName (qx_rogue_o3));
+	stuffcmd (p, "\"\n");
+};
+
+void(entity p, string got) QX_RogueOffer =
+{
+	local float r;
+
+	qx_rogue_got = got;
+	qx_rogue_o1 = QX_RBPick (0, 0);
+	qx_rogue_o2 = QX_RBPick (qx_rogue_o1, 0);
+	qx_rogue_o3 = QX_RBPick (qx_rogue_o1, qx_rogue_o2);
+	if (cvar ("qx_bonus_pick") == 0)
+	{	// (no menu in this engine -- qx_bonus_pick is -1 where there is: one of them, at random)
+		r = random ();
+		if (r < 0.34)		QX_RBApply (p, qx_rogue_o1);
+		else if (r < 0.67)	QX_RBApply (p, qx_rogue_o2);
+		else				QX_RBApply (p, qx_rogue_o3);
+		return;
+	}
+	localcmd ("qx_statcard clear\n");	// your weapons so far, for the menu
+	QX_TurboCardRows ();
+	cvar_set ("qx_bonus_pick", "-1");
+	qx_rogue_offer = 1;
+	QX_RogueMenu (p);
+};
+
+// every frame while a pick is due (the game only runs again once the menu is gone)
+void(entity p) QX_RogueOfferThink =
+{
+	local float k;
+
+	k = cvar ("qx_bonus_pick");
+	if (k >= 1 && k <= 3)
+	{
+		cvar_set ("qx_bonus_pick", "-1");
+		qx_rogue_offer = 0;
+		if (k == 1)			QX_RBApply (p, qx_rogue_o1);
+		else if (k == 2)	QX_RBApply (p, qx_rogue_o2);
+		else				QX_RBApply (p, qx_rogue_o3);
+		return;
+	}
+	if (time > qx_rogue_offer_at)
+		QX_RogueMenu (p);		// (the menu went away without a pick: again)
+};
+
+// a boss down (QX_TurboKill): its reward
+void(entity targ) QX_RogueBossDown =
+{
+	local entity p, oself;
+	local float w;
+	local string s;
+
+	p = QX_FindLivePlayer ();
+	if (!p)
+		return;
+	qx_turbo_score = qx_turbo_score + 500 * targ.qx_rogue_boss;
+	sound (p, CHAN_ITEM, "qx/achieve.wav", 1, ATTN_NONE);
+	if (targ.qx_rogue_boss == 8)
+	{
+		qx_rogue_quad = 1;
+		if (cvar ("qx_bonus_pick") == 0)
+			QX_Center (p, "JET KNIGHT STALKER DOWN\n\nTHE QUAD IS YOURS\nfor good", "", "", "");
+		QX_RogueOffer (p, "QUAD, FOR GOOD");
+		return;
+	}
+	if (targ.qx_rogue_boss == 9)
+	{
+		qx_rogue_bfg = 1;
+		QX_EnderBFG (p);
+		stuffcmd (p, "bf\n");
+		QX_RogueOffer (p, "BFG (AND NOTHING ELSE)");
+		if (cvar ("qx_bonus_pick") == 0)
+			QX_Center (p, "BFG FIEND DOWN\n\nTHE BFG IS YOURS\nand that's all you've got now", "", "", "");
+		return;
+	}
+	qx_rogue_won = qx_rogue_won + 1;
+	w = 0;
+	if (qx_rogue_won == 1)		{ w = IT_SUPER_SHOTGUN;	s = "SUPER SHOTGUN";	p.ammo_shells = p.ammo_shells + 30; }
+	else if (qx_rogue_won == 2)	{ w = IT_NAILGUN;		s = "NAILGUN";			p.ammo_nails = p.ammo_nails + 60; }
+	else if (qx_rogue_won == 3)	{ w = IT_SUPER_NAILGUN;	s = "SUPER NAILGUN";	p.ammo_nails = p.ammo_nails + 80; }
+	else if (qx_rogue_won == 4)	{ w = IT_GRENADE_LAUNCHER; s = "GRENADE LAUNCHER"; p.ammo_rockets = p.ammo_rockets + 15; }
+	else if (qx_rogue_won == 5)	{ w = IT_ROCKET_LAUNCHER; s = "ROCKET LAUNCHER";	p.ammo_rockets = p.ammo_rockets + 20; }
+	else if (qx_rogue_won == 6)	{ w = IT_LIGHTNING;		s = "THUNDERBOLT";		p.ammo_cells = p.ammo_cells + 50; }
+	else if (qx_rogue_won == 7)	{ p.qx_lefthand = 1;	s = "THE GOLDEN LEFT HAND"; }
+	else
+	{	// (more than seven: ammo)
+		s = "AMMO";
+		p.ammo_shells = p.ammo_shells + 20;
+		p.ammo_nails = p.ammo_nails + 40;
+		p.ammo_rockets = p.ammo_rockets + 10;
+		p.ammo_cells = p.ammo_cells + 30;
+	}
+	if (w)
+	{
+		qx_rogue_wmask = qx_rogue_wmask | w;
+		p.items = p.items | w;
+	}
+	if (cvar ("qx_bonus_pick") == 0)
+		QX_Center (p, "BOSS DOWN\n\nyou get the\n", s, "", "");
+	QX_RogueOffer (p, s);
+	QX_Msg (p, "BOSS DOWN: you get the ", s, "\n", "");
+	if (!qx_rogue_bfg)
+	{
+		oself = self;
+		self = p;
+		bound_other_ammo ();
+		if (w)
+			self.weapon = w;		// in your hands at once
+		W_SetCurrentAmmo ();
+		self = oself;
+	}
+};
+
+// every frame: all the ammo you can carry, always
+void(entity p) QX_RogueAmmo =
+{
+	local float w;
+
+	p.ammo_shells = 100;
+	p.ammo_nails = 200;
+	p.ammo_rockets = 100;
+	if (p.ammo_cells < 100)
+		p.ammo_cells = 100;
+	w = p.weapon;
+	if (w == IT_SHOTGUN || w == IT_SUPER_SHOTGUN)
+		p.currentammo = p.ammo_shells;
+	else if (w == IT_NAILGUN || w == IT_SUPER_NAILGUN)
+		p.currentammo = p.ammo_nails;
+	else if (w == IT_GRENADE_LAUNCHER || w == IT_ROCKET_LAUNCHER)
+		p.currentammo = p.ammo_rockets;
+	else if (w == IT_LIGHTNING || w == IT_BFG)
+		p.currentammo = p.ammo_cells;
+};
+
+// every frame (self is kept): what you may hold
+void(entity p) QX_RogueWeapons =
+{
+	local float drop;
+	local entity oself;
+
+	if (p.health > 0)
+		QX_RogueAmmo (p);
+
+	if (qx_rogue_quad)
+	{	// the Quad for good (the Stalkers may take it: it comes right back)
+		p.items = p.items | IT_QUAD;
+		if (p.super_damage_finished < time + 5)
+		{
+			p.super_damage_finished = time + 30;
+			p.super_time = 1;
+		}
+	}
+	if (qx_rogue_bfg)
+	{
+		p.items = p.items - (p.items & QX_ROGUE_WEAPONS);
+		QX_EnderBFG (p);
+		return;
+	}
+	drop = p.items & QX_ROGUE_WEAPONS & (QX_ROGUE_WEAPONS - (qx_rogue_wmask & QX_ROGUE_WEAPONS));
+	if (drop)
+	{	// (a backpack with a weapon in it: not in ROGUE)
+		p.items = p.items - drop;
+		if (p.weapon & drop)
+		if (p.weapon < 128)
+		{
+			oself = self;
+			self = p;
+			self.weapon = W_BestWeapon ();
+			W_SetCurrentAmmo ();
+			self = oself;
+		}
+	}
+};
+
+// every frame of the run (QX_TurboThink), t = the run's time
+void(entity p, float t) QX_RogueThink =
+{
+	QX_RogueWeapons (p);
+	if (qx_rogue_offer)
+		QX_RogueOfferThink (p);
+	if (p.qx_rb_regen)
+	if (p.health > 0 && p.health < p.max_health)
+	{	// (the REGEN bonus)
+		p.health = p.health + p.qx_rb_regen * frametime;
+		if (p.health > p.max_health)
+			p.health = p.max_health;
+	}
+
+	if (qx_rogue_jks_wait)
+		QX_RogueStalkerTag ();
+
+	if (t < QX_ROGUE_END)
+	{
+		if (t >= qx_rogue_next)
+		{
+			if (qx_rogue_next == QX_ROGUE_JKS_AT)
+			{
+				if (!QX_RogueStalkerIn (p))
+					return;		// (no room: next frame)
+				qx_rogue_jks_wait = 1;
+				sound (world, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NONE);
+				QX_Center (p, "!! BOSS !!\n\nthe JET KNIGHT STALKER\nand two of its scouts\n\nin pieces, it leaves you the Quad", "", "", "");
+			}
+			else if (qx_rogue_next == QX_ROGUE_FIEND_AT)
+			{
+				if (!QX_RogueBossIn (p, 9))
+					return;		// (no room: next frame)
+			}
+			else
+			{
+				if (!QX_RogueBossIn (p, qx_rogue_wave + 1))
+					return;
+				qx_rogue_wave = qx_rogue_wave + 1;
+			}
+			qx_rogue_next = qx_rogue_next + QX_ROGUE_EVERY;
+		}
+		return;
+	}
+
+	// past zero
+	if (!qx_rogue_cleared)
+	{
+		qx_rogue_cleared = 1;
+		qx_turbo_score = qx_turbo_score + 10000;
+		sound (world, CHAN_AUTO, "qx/achieve.wav", 1, ATTN_NONE);
+		QX_RogueWipe (p);			// the whole field in pieces, as in Vampire Survivors
+		QX_Center (p, "15:00\n\nRUN CLEARED\n\n!!! CYBER DELTA !!!\nand they keep coming", "", "", "");
+		QX_Msg (p, "TURBO: 15:00 survived. RUN CLEARED. Now see how long you last.\n", "", "", "");
+		qx_turbo_next = time + 5;		// (a breather before the horde comes back)
+		qx_rogue_delta_next = time + 4;		// the first Cyber Delta, in a moment
+		qx_rogue_jks_next = time + 10;
+		return;
+	}
+	if (time > qx_rogue_delta_next)
+	{
+		qx_rogue_delta_next = time + 60;
+		if (QX_RogueDeltas () < 6)
+			QX_RogueDelta (p);
+		else
+			qx_rogue_delta_next = time + 5;
+	}
+	if (time > qx_rogue_jks_next)
+	{
+		qx_rogue_jks_next = time + 6 + random () * 6;
+		if (QX_RogueStalkers () < 6)
+			QX_RogueStalkerIn (p);
+	}
+};

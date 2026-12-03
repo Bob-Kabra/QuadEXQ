@@ -122,6 +122,8 @@ void(float v) QX_SetSkill =
 {
 	local float tier;
 
+	if (qx_rogue)
+		v = QX_ROGUE_SKILL;		// QX ME TURBO: PlayerSkill stays put (your own is kept aside)
 	if (v < 0)
 		v = 0;
 	if (v > QX_SKILL_MAX)
@@ -134,8 +136,11 @@ void(float v) QX_SetSkill =
 		QX_AchMaxSkill ();
 	if (!qx_skillvar)
 		qx_skillvar = "temp1";
-	cvar_set (qx_skillvar, ftos (qx_pskill + 1));	// survives death-restart, changelevel (and restarts on QuadEXQ engine)
-	qx_skill_written = qx_pskill + 1;
+	if (!qx_rogue)
+	{	// (QX ME TURBO: yours is kept aside, untouched)
+		cvar_set (qx_skillvar, ftos (qx_pskill + 1));	// survives death-restart, changelevel (and restarts on QuadEXQ engine)
+		qx_skill_written = qx_pskill + 1;
+	}
 
 	tier = floor (qx_pskill / 10);
 	if (tier > qx_lasttier)
@@ -298,6 +303,8 @@ void() QX_BossMusicThink =
 
 	if (qx_bossmusic)
 		return;
+	if (qx_rogue)
+		return;			// (QX ME TURBO: its own theme the whole run, and its own boss banners)
 	if (!qx_boss)
 		return;
 	if (!qx_boss.qx_isboss || qx_boss.health <= 0)
@@ -555,6 +562,8 @@ void() QX_ExqSkillSync =
 {
 	local float d, ps;
 
+	if (qx_rogue)
+		return;			// (QX ME TURBO: a fixed PlayerSkill)
 	d = cvar ("qx_mapdeaths");
 	if (d == qx_skill_deaths)
 		return;
@@ -619,16 +628,19 @@ void() QX_StartFrame =
 		// A loaded savegame brings back its old qx_pskill, but PlayerSkill is
 		// global: if the cvar no longer holds what this game last wrote (e.g. a
 		// death penalty after the save was made), the cvar wins.
-		v = cvar (qx_skillvar);
-		if (qx_skill_written > 0)
-		if (v >= 1)
-		if (fabs (v - qx_skill_written) > 0.15)
-		{
-			qx_pskill = v - 1;
-			qx_lasttier = floor (qx_pskill / 10);
+		if (!qx_rogue)
+		{	// (QX ME TURBO: a fixed PlayerSkill, yours kept aside)
+			v = cvar (qx_skillvar);
+			if (qx_skill_written > 0)
+			if (v >= 1)
+			if (fabs (v - qx_skill_written) > 0.15)
+			{
+				qx_pskill = v - 1;
+				qx_lasttier = floor (qx_pskill / 10);
+			}
+			cvar_set (qx_skillvar, ftos (qx_pskill + 1));
+			qx_skill_written = qx_pskill + 1;
 		}
-		cvar_set (qx_skillvar, ftos (qx_pskill + 1));
-		qx_skill_written = qx_pskill + 1;
 		// re-assert the clock (a loaded savegame restores qx_timescale, not the cvars)
 		if (!deathmatch && !coop)
 		if (qx_timescale > 0)
@@ -2666,8 +2678,8 @@ void() QX_StalkerQuadCheck =
 	if (self.qx_stalk_qseen)
 		return;
 	self.qx_stalk_qseen = 1;		// this Quad has had its roll
-	if (deathmatch || coop || qx_arena || self.health <= 0)
-		return;
+	if (deathmatch || coop || qx_arena || qx_rogue || self.health <= 0)
+		return;				// (QX ME TURBO: the Stalker comes on its schedule only)
 	if (random () >= QX_STALKER_CHANCE)
 		return;
 	if (QX_StalkerAround ())
@@ -2986,6 +2998,8 @@ void() QX_StalkerPackDrop =
 {
 	local entity item;
 
+	if (qx_rogue)
+		return;		// (QX ME TURBO: nothing to pick up -- the bosses hand things out)
 	item = spawn ();
 	item.classname = "qx_stalkerpack";
 	setorigin (item, self.origin - '0 0 24');
@@ -3599,20 +3613,24 @@ void(entity targ, entity attacker) QX_OnKilled =
 			qx_bossmusic = FALSE;
 			QX_PlayTrack (qx_maptrack);	// back to the map's soundtrack
 		}
-		QX_CenterAll ("BOSS DEFEATED\n\nthe exit is open", "", "", "");
-		QX_MsgAll ("The boss is dead. The exit is open.\n", "", "", "");
-		if (attacker.flags & FL_CLIENT)
-		if (!deathmatch)
-			QX_GainSkill (5);
-		if (qx_persist)
-		if (!deathmatch && !coop)
-			qx_autosave_at = time + 1.5;
+		if (!qx_turbo)
+		{	// (QX ME: no exit, no saves -- QX_RogueBossDown has its say)
+			QX_CenterAll ("BOSS DEFEATED\n\nthe exit is open", "", "", "");
+			QX_MsgAll ("The boss is dead. The exit is open.\n", "", "", "");
+			if (attacker.flags & FL_CLIENT)
+			if (!deathmatch)
+				QX_GainSkill (5);
+			if (qx_persist)
+			if (!deathmatch && !coop)
+				qx_autosave_at = time + 1.5;
+		}
 	}
 
 	if (targ.qx_revenant)
 		QX_ScheduleRevive (targ);
 
 	if (targ.qx_jet)
+	if (!qx_rogue || QX_FindLivePlayer ().qx_hasjet < QX_JET_MAX)	// (QX ME TURBO: only while you can use it)
 		QX_DropJetpack (targ.origin);
 };
 

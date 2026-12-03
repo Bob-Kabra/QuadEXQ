@@ -1196,8 +1196,9 @@ void() monster_cyber =
           return;
          }
    // QuadEXQ: the Cyber Delta is THE ENDER's alone (too much for the rest of
-   // the game): anywhere else it comes as a BFG fiend
-   if (!qx_ender_arena)
+   // the game): anywhere else it comes as a BFG fiend -- but QX ME ROGUE's
+   // 30:00 brings the real one (qx_rogue_cyber)
+   if (!qx_ender_arena && !qx_rogue_cyber)
    {
       self.classname = "monster_demon2";
       monster_demon2 ();

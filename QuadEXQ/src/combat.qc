@@ -152,6 +152,10 @@ void(entity targ, entity inflictor, entity attacker, float damage) T_Damage=
 // check for quad damage powerup on the attacker
 	if (attacker.super_damage_finished > time)
 		damage = damage * 4;
+	if (qx_rogue)
+	if (attacker.flags & FL_CLIENT)
+	if (targ.flags & FL_MONSTER)
+		damage = damage * (1 + attacker.qx_rb_dmg);	// QuadEXQ: QX ME TURBO -- the DAMAGE bonus
 
 // QuadEXQ: PlayerSkill makes monsters hit harder
 	damage = damage * QX_DamageMult (attacker, targ);
@@ -186,6 +190,21 @@ void(entity targ, entity inflictor, entity attacker, float damage) T_Damage=
 	if (targ.super_damage_finished > time)
 	if (targ.flags & FL_CLIENT || targ.classname == "monster_runehunter")	// (the hunter's, in a duel, too)
 		QX_StalkerSteal (attacker, targ);
+
+	// QuadEXQ: QX ME TURBO -- your own blast throws you (as hard as in id's
+	// Quake), it doesn't hurt you: Rocket Arena rules
+	if (qx_rogue)
+	if (targ == attacker)
+	if (targ.flags & FL_CLIENT)
+	{
+		if ( (inflictor != world) && (targ.movetype == MOVETYPE_WALK) )
+		{
+			dir = targ.origin - (inflictor.absmin + inflictor.absmax) * 0.5;
+			dir = normalize(dir);
+			targ.velocity = targ.velocity + dir*(damage / QX_SELF_BLAST)*8;
+		}
+		return;
+	}
 
 // save damage based on the target's armor level
 
@@ -257,6 +276,16 @@ void(entity targ, entity inflictor, entity attacker, float damage) T_Damage=
 		QX_StatHit (attacker, inflictor, targ, take);	// map report
 
 // do the damage
+	if (qx_rogue)
+	if (attacker.qx_rb_steal)
+	if (attacker.flags & FL_CLIENT)
+	if (targ.flags & FL_MONSTER)
+	if (attacker.health > 0 && attacker.health < attacker.max_health)
+	{	// QuadEXQ: QX ME TURBO -- the LIFESTEAL bonus
+		attacker.health = attacker.health + take * attacker.qx_rb_steal;
+		if (attacker.health > attacker.max_health)
+			attacker.health = attacker.max_health;
+	}
 	targ.health = targ.health - take;
 			
 	if (targ.health <= 0)

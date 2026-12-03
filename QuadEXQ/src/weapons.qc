@@ -1490,6 +1490,9 @@ local float	damage,rand,tmp;
 	damage=300;
 	self.effects = self.effects | EF_MUZZLEFLASH;
 	T_Damage (other, self, self.owner, damage);
+	if (qx_rogue)
+	if (self.owner.flags & FL_CLIENT)
+		QX_RogueBFGStorm (self.origin, self.owner);	// QuadEXQ: QX ME TURBO -- a bolt for everything in sight
 	while(tmp<3)
 	{
 	  l_chain = spawn();
@@ -1533,7 +1536,8 @@ void() W_FireBFG =
 	
 	sound (self, CHAN_WEAPON, "weapons/bshot1.wav", 1, ATTN_NORM);
 
-	self.punchangle_x = -30;
+	if (!qx_rogue)			// QuadEXQ: QX ME TURBO -- no kick up, keep your aim
+		self.punchangle_x = -30;
 
 	missile = spawn ();
 	missile.owner = self;
@@ -2171,6 +2175,8 @@ void() W_Attack =
 		//sound (self, CHAN_AUTO, "weapons/bfg.wav", 1, ATTN_NORM);
 		//W_FireBFG();
 		self.attack_finished = time + 3.5;
+		if (qx_rogue)
+			self.attack_finished = time + QX_ROGUE_BFG_RATE;	// QuadEXQ: QX ME TURBO -- it's all you've got
 	}
 };
 

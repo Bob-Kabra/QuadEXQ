@@ -28,7 +28,52 @@ float	QX_TURBO_WAIT		= 4;	// the first wave this long after you come in
 float	QX_TURBO_CORPSE		= 12;	// corpses go after this long
 float	QX_TURBO_NEAR		= 520;	// nothing comes in closer than this to you
 
-void() info_qx_horde = {};		// a spot the horde comes in at
+void() info_qx_horde = {};
+
+// QX ME ROGUE (qx_rogue.qc)
+void() QX_RogueWorld;
+void() QX_RogueStart;
+float(float t) QX_RogueHordeT;
+void(entity p, float t) QX_RogueThink;
+void(entity targ) QX_RogueBossDown;
+float	qx_rogue_cleared;	// (ROGUE) past 15:00
+float	qx_rogue_won;		// (ROGUE) weapon bosses down
+.float	qx_rogue_boss;		// (ROGUE) a boss: 1..7 the weapon bosses, 8 the Stalker, 9 the BFG fiend
+float	qx_turbo_clock;		// the HUD clock's last second (qx_me_clock)
+
+// the clock at the top of the screen (the QX engine draws qx_me_clock):
+// CLASSIC counts up, TURBO down from 15:00 and on into the red
+void(float t) QX_TurboClock =
+{
+	local float mn, sc, v;
+	local string m, z;
+
+	if (qx_rogue)
+		v = ceil (900 - t);		// 15:00 (QX_ROGUE_END) down to 0:00, then -0:01 ...
+	else
+		v = floor (t);
+	if (v == qx_turbo_clock)
+		return;
+	qx_turbo_clock = v;
+	m = "";
+	if (v < 0)
+	{
+		m = "-";
+		v = 0 - v;
+	}
+	mn = floor (v / 60);
+	sc = v - mn * 60;
+	z = "";
+	if (sc < 10)
+		z = "0";
+	localcmd ("qx_me_clock \"");
+	localcmd (m);
+	localcmd (ftos (mn));
+	localcmd (":");
+	localcmd (z);
+	localcmd (ftos (sc));
+	localcmd ("\"\n");
+};		// a spot the horde comes in at
 
 // every monster the horde may bring, put through its spawn function once at
 // worldspawn (precaches only work then) and taken away again
@@ -71,14 +116,27 @@ void() QX_TurboPrecache =
 void() QX_TurboWorld =
 {
 	qx_turbo = (mapname == "qxturbo");
+	qx_turbo_clock = -99999;
 	if (!qx_turbo)
+	{
+		qx_rogue = FALSE;
+		cvar_set ("qx_me_clock", "");	// (no clock off the field)
+		cvar_set ("qx_me_kills", "");
 		return;
+	}
 	qx_turbo_t0 = 0;
 	qx_turbo_over = 0;
 	qx_turbo_kills = 0;
 	qx_turbo_score = 0;
-	qx_maptrack = QX_BOSS_MUSIC_TRACK;	// the boss theme, the whole run (the map says so too: "sounds" "1")
 	QX_TurboPrecache ();
+	QX_RogueWorld ();
+	if (qx_rogue)
+		qx_maptrack = QX_TURBO_MUSIC_TRACK;	// TURBO: its own theme
+	else
+		qx_maptrack = QX_CLASSIC_MUSIC_TRACK;	// CLASSIC: its own theme
+	QX_TurboClock (0);
+	cvar_set ("qx_me_kills", "0");
+	localcmd ("qx_statcard clear\n");	// (the last run's card)
 };
 
 // what comes in, by the run's clock (seconds): the later, the worse
@@ -86,6 +144,7 @@ string(float t) QX_TurboPick =
 {
 	local float r, n;
 
+	t = QX_RogueHordeT (t);		// (ROGUE: slower to get worse)
 	n = 3;					// dog, grunt, knight from the start
 	if (t > 30)  n = 4;		// + scrag
 	if (t > 45)  n = 5;		// + enforcer
@@ -96,9 +155,21 @@ string(float t) QX_TurboPick =
 	if (t > 210) n = 12;	// + shambler
 	if (t > 270) n = 15;	// + marksman ogre, tank enforcer, super scrag
 	r = floor (random () * n);
+	if (qx_rogue)
+	if (r >= 8 && r < 9)
+		r = floor (random () * 8);	// (TURBO: no Spawn -- one of the others)
 	if (r < 1)  return "monster_dog";
 	if (r < 2)  return "monster_army";
-	if (r < 3)  return "monster_knight";
+	if (r < 3)
+	{
+		if (qx_rogue && qx_rogue_won < 2)
+		{	// (TURBO: no knights till you have the nailgun)
+			if (random () < 0.5)
+				return "monster_dog";
+			return "monster_army";
+		}
+		return "monster_knight";
+	}
 	if (r < 4)  return "monster_wizard";
 	if (r < 5)  return "monster_enforcer";
 	if (r < 6)  return "monster_ogre";
@@ -208,14 +279,20 @@ void(entity targ) QX_TurboKill =
 	pts = 10 + floor (targ.max_health / 2);
 	pts = floor (pts * (1 + t / 120));
 	qx_turbo_kills = qx_turbo_kills + 1;
+	cvar_set ("qx_me_kills", ftos (qx_turbo_kills));	// (the HUD, under the clock)
 	qx_turbo_score = qx_turbo_score + pts;
+	if (qx_rogue && targ.qx_rogue_boss)
+	{
+		QX_RogueBossDown (targ);
+		targ.qx_rogue_boss = 0;
+	}
 };
 
 // every frame (QX_StartFrame)
 void() QX_TurboThink =
 {
 	local entity p, s, m;
-	local float t, cap, every, burst, n;
+	local float t, th, cap, every, burst, n;
 
 	if (!qx_turbo || qx_turbo_over)
 		return;
@@ -227,15 +304,27 @@ void() QX_TurboThink =
 		qx_turbo_t0 = time + QX_TURBO_WAIT;
 		qx_turbo_next = qx_turbo_t0;
 		qx_turbo_tell = qx_turbo_t0 + 30;
+		if (qx_rogue)
+			QX_RogueStart ();		// (no weapons lying around: the bosses bring them)
 		QX_ArenaItems ();			// the pickups come back, as in deathmatch
-		QX_PlayTrack (QX_BOSS_MUSIC_TRACK);	// track01, the boss theme
-		QX_Center (p, "QX TURBO ME\n\nthe horde is coming\nhow long can you last?", "", "", "");
+		QX_PlayTrack (qx_maptrack);		// each mode its own theme (CLASSIC track15, TURBO track14)
+		if (qx_rogue)
+			QX_Center (p, "QX ME  TURBO\n\na boss every 90 seconds\nkill it for a new weapon\n\nlast 15:00", "", "", "");
+		else
+			QX_Center (p, "QX ME  CLASSIC\n\nthe horde is coming\nhow long can you last?", "", "", "");
 		sound (world, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NONE);
 		return;
 	}
 	if (time < qx_turbo_t0)
+	{
+		if (qx_rogue)
+			QX_RogueThink (p, 0);	// (what you may hold, from the first frame)
 		return;
+	}
 	t = time - qx_turbo_t0;
+	QX_TurboClock (t);
+	if (qx_rogue)
+		QX_RogueThink (p, t);
 
 	if (time > qx_turbo_scan)
 	{	// a look over the field: who's still standing, corpses away, pickups back
@@ -265,13 +354,19 @@ void() QX_TurboThink =
 	}
 
 	// the horde: more on the field and sooner, the longer you last
-	cap = 10 + floor (t / 5);
+	// (TURBO: on a slower clock, and held to 60 until 15:00)
+	th = t;
+	if (qx_rogue)
+		th = t / 2;
+	cap = 10 + floor (th / 5);
 	if (cap > 90)
 		cap = 90;
-	every = 2.4 - t / 90;
+	if (qx_rogue && !qx_rogue_cleared && cap > 60)
+		cap = 60;
+	every = 2.4 - th / 90;
 	if (every < 0.4)
 		every = 0.4;
-	burst = 1 + floor (t / 75);
+	burst = 1 + floor (th / 75);
 	if (burst > 5)
 		burst = 5;
 	if (time >= qx_turbo_next)
@@ -291,10 +386,113 @@ void() QX_TurboThink =
 	if (time > qx_turbo_tell)
 	{
 		qx_turbo_tell = time + 30;
-		qx_sprint4 (p, "TURBO  ", "", "", "");
+		if (qx_rogue)
+			qx_sprint4 (p, "TURBO  ", "", "", "");
+		else
+			qx_sprint4 (p, "CLASSIC  ", "", "", "");
 		QX_TurboTime (p, t);
 		qx_sprint4 (p, "   kills ", ftos (qx_turbo_kills), "   score ", ftos (qx_turbo_score));
 		qx_sprint4 (p, "\n", "", "", "");
+	}
+};
+
+// what the card says when you go down (picked at random -- the sillier the better)
+string() QX_TurboDeathLine =
+{
+	local float r;
+
+	if (qx_rogue && qx_rogue_cleared)
+	{	// (past zero: you won, and then you didn't)
+		r = floor (random () * 4);
+		if (r < 1)	return "CLEARED. THEN GIBBED.";
+		if (r < 2)	return "WINNER. ALSO MEAT.";
+		if (r < 3)	return "THE DELTA SAYS HI";
+		return "TOO MANY STALKERS";
+	}
+	r = floor (random () * 12);
+	if (r < 1)	return "THE END?";
+	if (r < 2)	return "QUAD LACK ISSUE";
+	if (r < 3)	return "SKILL ISSUE";
+	if (r < 4)	return "GIBBED. AGAIN.";
+	if (r < 5)	return "YOU ARE MEAT";
+	if (r < 6)	return "NOT ENOUGH ROCKETS";
+	if (r < 7)	return "RAGE QUIT LOADING...";
+	if (r < 8)	return "SHUB SAYS HI";
+	if (r < 9)	return "OOPS, ALL GRUNTS";
+	if (r < 10)	return "TRY STRAFE JUMPING";
+	if (r < 11)	return "YOUR GIBS ARE CHUNKY";
+	return "RESPAWN, COWARD";
+};
+
+// the run's card (the QX engine draws it while you're dead: qx_statcard):
+// score, time, kills, and each weapon's time / damage / kills / DPS
+void() QX_TurboCardRows;
+
+void(float t, float rec, float newbest, float best) QX_TurboCard =
+{
+
+	localcmd ("qx_statcard clear\n");
+	QX_CB ("score"); QX_LN (qx_turbo_score); QX_CE ();
+
+	QX_CB ("text");
+	if (qx_rogue)
+		QX_LS ("QX ME TURBO   ");
+	else
+		QX_LS ("QX ME CLASSIC   ");
+	QX_LS (QX_TurboDeathLine ());
+	QX_CE ();
+
+	QX_CB ("text");
+	QX_LS ("TIME "); QX_LT (t);
+	QX_LS ("   KILLS "); QX_LN (qx_turbo_kills);
+	if (!newbest)
+	{
+		QX_LS ("   BEST "); QX_LN (best);
+	}
+	QX_CE ();
+
+	QX_CB ("text");
+	if (newbest)
+		QX_LS ("*NEW BEST!   FIRE: go again");
+	else if (!rec)
+		QX_LS ("CHEATS USED - NO RECORD   FIRE: go again");
+	else
+		QX_LS ("FIRE: go again");
+	QX_CE ();
+
+	QX_TurboCardRows ();
+};
+
+// the card's weapon table: each weapon's time / damage / kills / DPS
+void() QX_TurboCardRows =
+{
+	local entity e;
+	local float i, ft;
+
+	QX_CB ("row"); QX_LS ("WEAPON|TIME|DMG|KILL|DPS"); QX_CE ();
+	i = 1;
+	while (i <= 13)
+	{
+		e = qx_ws_list;
+		while (e)
+		{
+			if (e.qx_ws_id == i)
+			if (e.qx_ws_held >= 1 || e.qx_ws_dmg > 0)
+			{
+				ft = e.qx_ws_fire;
+				if (ft < 1)
+					ft = 1;
+				QX_CB ("row");
+				QX_LS (QX_WName (i)); QX_LS ("|");
+				QX_LT (e.qx_ws_held); QX_LS ("|");
+				QX_LN (e.qx_ws_dmg); QX_LS ("|");
+				QX_LN (e.qx_ws_kills); QX_LS ("|");
+				QX_LN (e.qx_ws_dmg / ft);
+				QX_CE ();
+			}
+			e = e.enemy;
+		}
+		i = i + 1;
 	}
 };
 
@@ -302,6 +500,7 @@ void() QX_TurboThink =
 void() QX_TurboDied =
 {
 	local float t, best, rec;
+	local string cb, ct, mode, over;
 
 	if (qx_turbo_over)
 		return;
@@ -311,22 +510,42 @@ void() QX_TurboDied =
 		t = time - qx_turbo_t0;
 	qx_turbo_over = time;
 	rec = !cvar ("qx_cheated");
-	best = cvar ("qx_turbo_best");
+	if (qx_rogue)
+	{	// (ROGUE keeps its own records)
+		cb = "qx_me_turbo_best";
+		ct = "qx_me_turbo_besttime";
+		mode = "QX ME TURBO: ";
+	}
+	else
+	{
+		cb = "qx_turbo_best";
+		ct = "qx_turbo_besttime";
+		mode = "QX ME CLASSIC: ";
+	}
+	best = cvar (cb);
 	if (rec)
 	{
 		if (qx_turbo_score > best)
-			cvar_set ("qx_turbo_best", ftos (qx_turbo_score));
-		if (t > cvar ("qx_turbo_besttime"))
-			cvar_set ("qx_turbo_besttime", ftos (floor (t)));
+			cvar_set (cb, ftos (qx_turbo_score));
+		if (t > cvar (ct))
+			cvar_set (ct, ftos (floor (t)));
 	}
+	over = "RUN OVER\n\n";
+	if (qx_rogue && qx_rogue_cleared)
+		over = "RUN CLEARED\n\n";
 
-	if (rec && qx_turbo_score > best && qx_turbo_score > 0)
-		qx_cprint8 (self, "RUN OVER\n\nNEW BEST!\n\nSCORE ", ftos (qx_turbo_score), "\nkills ", ftos (qx_turbo_kills),
-			"   seconds ", ftos (floor (t)), "\n\nFIRE: go again", "");
+	if (qx_newengine)
+	{	// the QX engine shows the run's card (weapons and all): no centerprint over it
+		centerprint (self, "");
+		QX_TurboCard (t, rec, rec && qx_turbo_score > best && qx_turbo_score > 0, cvar (cb));
+	}
+	else if (rec && qx_turbo_score > best && qx_turbo_score > 0)
+		qx_cprint8 (self, over, "NEW BEST!\n\nSCORE ", ftos (qx_turbo_score), "\nkills ", ftos (qx_turbo_kills),
+			"   seconds ", ftos (floor (t)), "\n\nFIRE: go again");
 	else
-		qx_cprint8 (self, "RUN OVER\n\nSCORE ", ftos (qx_turbo_score), "   best ", ftos (cvar ("qx_turbo_best")),
-			"\nkills ", ftos (qx_turbo_kills), "   seconds ", ftos (floor (t)));
-	qx_sprint4 (self, "QX TURBO ME: ", "", "", "");
+		qx_cprint8 (self, over, "SCORE ", ftos (qx_turbo_score), "   best ", ftos (cvar (cb)),
+			"\nkills ", ftos (qx_turbo_kills), "");
+	qx_sprint4 (self, mode, "", "", "");
 	QX_TurboTime (self, t);
 	qx_sprint4 (self, "   kills ", ftos (qx_turbo_kills), "   score ", ftos (qx_turbo_score));
 	if (!rec)
@@ -334,7 +553,9 @@ void() QX_TurboDied =
 	qx_sprint4 (self, "\n", "", "", "");
 
 	QX_LB ();
-	QX_LS ("    QX TURBO ME  seconds ");
+	QX_LS ("    ");
+	QX_LS (mode);
+	QX_LS (" seconds ");
 	QX_LN (floor (t));
 	QX_LS ("  kills ");
 	QX_LN (qx_turbo_kills);

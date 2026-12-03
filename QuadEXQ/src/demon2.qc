@@ -74,7 +74,10 @@ local float dist;
 			zapped.qx_jet_next = zapped.qx_cy_jetlock;	// no body slam either
 		particle (zapped.origin + '0 0 -20', '0 0 -40', 15, 40);	// smoke from the pack
 	}
-	T_Damage (zapped, self.owner, self.owner, self.dmg);
+	if (qx_rogue && (self.qx_chainfrom.flags & FL_CLIENT))
+		T_Damage (zapped, self.owner, self.qx_chainfrom, self.dmg);	// QuadEXQ: QX ME TURBO -- your kill, in your stats
+	else
+		T_Damage (zapped, self.owner, self.owner, self.dmg);
 	
 	
 	if (zapped.takedamage == DAMAGE_AIM){

@@ -30,6 +30,11 @@ float	QX_SKILL_MINRATE	= 0.05;	// gain rate floor near the top (gain x (100-skil
 float	QX_SKILL_HURT		= 0.05;	// PlayerSkill lost per point of damage taken from enemies (100 dmg = -5)
 float	QX_BOSS_HP		= 2;	// map boss: extra HP on top of elite
 float	QX_BOSS_MUSIC_TRACK	= 1;	// music/track01.mp3 (or CD track) while fighting the boss
+float	QX_ROGUE_BFG_RATE	= 1.5;	// QX ME TURBO: the BFG fires this often (was 3.5)
+float	QX_ROGUE_SKILL		= 50;	// QX ME TURBO's PlayerSkill, the whole run (yours isn't touched)
+float	QX_TURBO_MUSIC_TRACK	= 14;	// music/track14.mp3: QX ME TURBO's theme
+float	QX_CLASSIC_MUSIC_TRACK	= 15;	// music/track15.mp3: QX ME CLASSIC's theme
+// (track13: TURBO's second lap, track16: MEGA -- for later)
 float	QX_BOSS_MUSIC_RANGE	= 500;	// (unused: the boss music now starts when the boss spots you)
 float	QX_SCOUTS		= 2;	// scouts escorting each map boss (squad of 3)
 float	QX_SKILL_DEATH		= 20;	// PlayerSkill lost on death
@@ -367,6 +372,12 @@ void(entity t) QX_ShieldBack =
 	if (t.health > 0 && t.takedamage == DAMAGE_AIM)
 		t.takedamage = DAMAGE_NO;
 };		// PlayerPostThink: within what you can carry
+float	qx_rogue;			// QX ME ROGUE (qx_me_mode 1, qx_rogue.qc)
+void(vector org, entity who) QX_RogueBFGStorm;	// (QX ME TURBO) the BFG ball: a bolt for everything in sight
+.float	qx_rb_dmg;			// (QX ME TURBO bonus) +damage (0.15 = +15%)
+.float	qx_rb_steal;			// (QX ME TURBO bonus) lifesteal (0.03 = 3% of the damage you do)
+.float	qx_rb_regen;			// (QX ME TURBO bonus) HP a second
+float	qx_rogue_cyber;			// (QX ME ROGUE) monster_cyber may be the real Cyber Delta just now
 void() QX_TurboWorld;		// worldspawn: is it?
 void() QX_TurboThink;		// every frame: the horde
 void(entity targ) QX_TurboKill;	// a kill scores
