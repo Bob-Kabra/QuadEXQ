@@ -30,7 +30,7 @@ char			*cl_modelnames[modelindex_max];
 
 typedef	byte color_vec4b_t[4];
 
-#define	DEFAULT_NUM_PARTICLES		4096
+#define	DEFAULT_NUM_PARTICLES		16384	// QuadEXQ: x4 (was 4096: the horde's rocket smoke ran out)
 #define	ABSOLUTE_MIN_PARTICLES		256
 #define	ABSOLUTE_MAX_PARTICLES		32768
 

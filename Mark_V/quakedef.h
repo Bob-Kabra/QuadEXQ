@@ -382,11 +382,13 @@ typedef enum { ENUM_FORCE_INT_GCC_ (MAX_MARK_V)
 	// ^^ FIX ME!!!!!  It is intended to be 1400
 
 // per-level limits
-	MAX_FITZQUAKE_BEAMS				=    32,  MAX_WINQUAKE_BEAMS			=    24,
+// QuadEXQ: beams 32 -> 128 and temp entities (the beams' segments) 256 -> 1024: a
+// QX ME horde full of Stalker beams and BFG bolts ran out, and your Thunderbolt vanished
+	MAX_FITZQUAKE_BEAMS				=   128,  MAX_WINQUAKE_BEAMS			=    24,
 	MAX_FITZQUAKE_EFRAGS			=  2048,  MAX_WINQUAKE_EFRAGS			=   600,
 	MAX_FITZQUAKE_DLIGHTS			=   128,  MAX_WINQUAKE_DLIGHTS			=    32,
 	MAX_FITZQUAKE_STATIC_ENTITIES	=   512,  MAX_WINQUAKE_STATIC_ENTITIES	=   128,
-	MAX_FITZQUAKE_TEMP_ENTITIES		=   256,  MAX_WINQUAKE_TEMP_ENTITIES	=    64,
+	MAX_FITZQUAKE_TEMP_ENTITIES		=  1024,  MAX_WINQUAKE_TEMP_ENTITIES	=    64,
 	MAX_FITZQUAKE_VISEDICTS			=  1024,  MAX_WINQUAKE_VISEDICTS		=   256,
 
 	MAX_FITZQUAKE_LIGHTMAPS			=   512,  MAX_WINQUAKE_LIGHTMAPS		=    64,	// QuadEXQ: was 256; Arcane Dimensions ad_tears needs ~300 (128x128 blocks)
