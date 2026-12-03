@@ -23,6 +23,8 @@ float	qx_rogue_quad;			// the Stalker's down: the Quad for good
 float	qx_rogue_bfg;			// the BFG fiend's down: the BFG and nothing else
 float	qx_rogue_delta_next;		// (past zero) the next Cyber Delta
 float	qx_rogue_jks_next;		// (past zero) the next Stalker
+float	QX_ROGUE_DELTA_HP	= 40000;	// the first Cyber Delta past zero (each next: x1.25)
+float	qx_rogue_deltas_in;		// (past zero) Cyber Deltas so far
 float	qx_rogue_jks_wait;		// the boss Stalker is on its way: give it scouts when it's out
 
 float	QX_ROGUE_EVERY		= 90;	// a boss every 90 seconds
@@ -117,19 +119,16 @@ string(float n) QX_RogueBossName =
 };
 
 // a boss through a slipgate, far from you (self is kept)
-entity(entity p, string c) QX_RogueSpawn =
+entity(entity p, vector org, string c) QX_RogueSpawnAt =
 {
-	local entity s, m, oself;
+	local entity m, oself;
 	local float ok;
 
-	s = QX_TurboSpot (p);
-	if (!s)
-		return world;
 	m = spawn ();
 	m.classname = c;
 	m.qx_spawnclass = c;
-	setorigin (m, s.origin + '0 0 8');
-	m.angles_y = vectoyaw (p.origin - s.origin);
+	setorigin (m, org);
+	m.angles_y = vectoyaw (p.origin - org);
 	m.qx_home = m.origin;
 	m.qx_homeang = m.angles;
 	m.qx_gen = 2;				// never comes back
@@ -147,6 +146,16 @@ entity(entity p, string c) QX_RogueSpawn =
 	}
 	spawn_tfog (m.origin);
 	return m;
+};
+
+entity(entity p, string c) QX_RogueSpawn =
+{
+	local entity s;
+
+	s = QX_TurboSpot (p);
+	if (!s)
+		return world;
+	return QX_RogueSpawnAt (p, s.origin + '0 0 8', c);
 };
 
 // make m a boss: elite, sparkling, scouts (the campaign's QX_PickBoss)
@@ -271,20 +280,60 @@ void() QX_RogueStalkerTag =
 };
 
 // a Cyber Delta (past zero)
-void(entity p) QX_RogueDelta =
+// (FALSE: no room for it just now -- try again in a moment)
+// It comes in near you, where you can see it (out at the field's edge it
+// could come and go unseen, the field crowded as it is past zero)
+float(entity p) QX_RogueDelta =
 {
 	local entity m;
+	local float i;
+	local vector org;
 
+	i = 0;
+	org = '0 0 0';
+	qx_stalk_clear = TRUE;
+	while (i < 24)
+	{
+		if (QX_StalkerSpotAt (p, p.v_angle_y + crandom () * 60, 350 + random () * 250))
+		{
+			org = qx_stalk_spot;
+			i = 99;
+		}
+		i = i + 1;
+	}
+	qx_stalk_clear = FALSE;
 	qx_rogue_cyber = TRUE;
-	m = QX_RogueSpawn (p, "monster_cyber");
+	if (org != '0 0 0')
+		m = QX_RogueSpawnAt (p, org, "monster_cyber");
+	else
+		m = QX_RogueSpawn (p, "monster_cyber");
 	qx_rogue_cyber = FALSE;
 	if (!m)
-		return;
+	{
+		dprint ("QX ME TURBO: no room for a Cyber Delta, trying again\n");
+		return FALSE;
+	}
 	m.netname = "CYBER DELTA";
 	m.skin = 1;
+	// TURBO's endgame (a Quad BFG, a Quad Thunderbolt) took the Ender's
+	// 1666 in a blink: 40000, and each one after a quarter tougher still
+	// (set before its first think: PlayerSkill scales from this)
+	m.health = QX_ROGUE_DELTA_HP;
+	i = 1;
+	while (i <= qx_rogue_deltas_in)
+	{
+		m.health = m.health * 1.25;
+		i = i + 1;
+	}
+	m.health = floor (m.health);
+	m.max_health = m.health;
 	m.effects = m.effects | EF_BRIGHTFIELD;
+	qx_rogue_deltas_in = qx_rogue_deltas_in + 1;
 	sound (world, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NONE);
-	QX_Msg (p, "Another CYBER DELTA came through.\n", "", "", "");
+	sound (m, CHAN_VOICE, "cyber/cybsee.wav", 1, ATTN_NONE);
+	QX_Center (p, "!!! CYBER DELTA !!!", "", "", "");
+	qx_sprint4 (p, "CYBER DELTA #", ftos (qx_rogue_deltas_in), " came through\n", "");
+	return TRUE;
 };
 
 float() QX_RogueDeltas =
@@ -692,7 +741,7 @@ void(entity p, float t) QX_RogueThink =
 		qx_turbo_score = qx_turbo_score + 10000;
 		sound (world, CHAN_AUTO, "qx/achieve.wav", 1, ATTN_NONE);
 		QX_RogueWipe (p);			// the whole field in pieces, as in Vampire Survivors
-		QX_Center (p, "15:00\n\nRUN CLEARED\n\n!!! CYBER DELTA !!!\nand they keep coming", "", "", "");
+		QX_Center (p, "15:00\n\nRUN CLEARED\n\nthe CYBER DELTA is coming\nand more of them", "", "", "");
 		QX_Msg (p, "TURBO: 15:00 survived. RUN CLEARED. Now see how long you last.\n", "", "", "");
 		qx_turbo_next = time + 5;		// (a breather before the horde comes back)
 		qx_rogue_delta_next = time + 4;		// the first Cyber Delta, in a moment
@@ -702,10 +751,10 @@ void(entity p, float t) QX_RogueThink =
 	if (time > qx_rogue_delta_next)
 	{
 		qx_rogue_delta_next = time + 60;
-		if (QX_RogueDeltas () < 6)
-			QX_RogueDelta (p);
-		else
+		if (QX_RogueDeltas () >= 6)
 			qx_rogue_delta_next = time + 5;
+		else if (!QX_RogueDelta (p))
+			qx_rogue_delta_next = time + 1;		// (no room: in a second)
 	}
 	if (time > qx_rogue_jks_next)
 	{
