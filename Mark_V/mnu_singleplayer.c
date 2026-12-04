@@ -268,7 +268,7 @@ static int	qx_me_mode_picked;
 static const char *qx_me_names[] = { "TURBO", "MEGA", "CLASSIC" };
 static const int qx_me_modes[] = { 1, 2, 0 };
 static const char *qx_me_notes[] = {
-	"Bosses bring the weapons. 15:00 to live.",
+	"Bosses bring the weapons. 10:00 to live.",
 	"Coming soon.",
 	"The endless horde. One life."
 };
