@@ -369,6 +369,12 @@ void() QX_TurboThink =
 	burst = 1 + floor (th / 75);
 	if (burst > 5)
 		burst = 5;
+	if (qx_rogue && !qx_rogue_cleared && t >= QX_ROGUE_RUSH)
+	{	// TURBO 9:30 to 10:00: the rush, every kind, as many as fast as it goes
+		cap = 90;
+		every = 0.25;
+		burst = 6;
+	}
 	if (time >= qx_turbo_next)
 	{
 		qx_turbo_next = time + every;

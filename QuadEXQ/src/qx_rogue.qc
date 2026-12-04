@@ -25,6 +25,7 @@ float	qx_rogue_delta_next;		// (past zero) the next Cyber Delta
 float	qx_rogue_jks_next;		// (past zero) the next Stalker
 float	QX_ROGUE_DELTA_HP	= 40000;	// the first Cyber Delta past zero (each next: x1.25)
 float	qx_rogue_deltas_in;		// (past zero) Cyber Deltas so far
+float	qx_rogue_rushed;		// 9:30: the rush is on (announced)
 float	qx_rogue_jks_wait;		// the boss Stalker is on its way: give it scouts when it's out
 
 float	QX_ROGUE_EVERY		= 60;	// a boss every 60 seconds
@@ -84,14 +85,16 @@ void() QX_RogueStart =
 	}
 };
 
-// the horde's clock: TURBO grows slower (everything is out by ~11 minutes)
+// the horde's clock: TURBO grows slower (everything is out by 9:30)
 float(float t) QX_RogueHordeT =
 {
 	if (!qx_rogue)
 		return t;
-	if (t >= QX_ROGUE_END)
-		return t / 2.5 + 300;		// past zero: all out
-	return t / 2.5;
+	// every kind is out by 9:30 (the horde's last tier, 270 on CLASSIC's
+	// clock), for the rush to 10:00
+	if (t >= QX_ROGUE_RUSH)
+		return t + 300;			// the rush, and past zero: all out
+	return t * 270 / QX_ROGUE_RUSH;
 };
 
 string(float n) QX_RogueBossClass =
@@ -708,6 +711,17 @@ void(entity p, float t) QX_RogueThink =
 
 	if (t < QX_ROGUE_END)
 	{
+		if (t >= QX_ROGUE_RUSH)
+		if (!qx_rogue_rushed)
+		{
+			qx_rogue_rushed = 1;
+			// Delta Team's song, and Delta Team drops in (no reason. they just do)
+			qx_maptrack = QX_ENDER_TRACK;		// track12, to the end of the run
+			QX_PlayTrack (qx_maptrack);
+			QX_DeltaArrive ();
+			sound (world, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NONE);
+			QX_Center (p, "!!! FINAL RUSH !!!\n\n!! DELTA TEAM !!\nno reason. they just showed up\n\nhold out till zero", "", "", "");
+		}
 		if (t >= qx_rogue_next)
 		{
 			if (qx_rogue_next == QX_ROGUE_JKS_AT)
