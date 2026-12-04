@@ -3,12 +3,12 @@ QX ME TURBO (the code calls it ROGUE): the horde field (qxturbo.bsp) with no
 weapons lying around.
 
 You come in with the axe and the shotgun (and no knights till you have the
-nailgun). Every 90 seconds (game time: bullet time stretches it) a BOSS
+nailgun). Every 60 seconds (game time: bullet time stretches it) a BOSS
 comes through a slipgate, and each boss you kill hands you the next weapon:
-SSG, NG, SNG, GL, RL, LG, then the Golden Left Hand. At 12:00 the Jet Knight
+SSG, NG, SNG, GL, RL, LG, then the Golden Left Hand. At 8:00 the Jet Knight
 Stalker comes as a boss with two scouts -- in pieces, it leaves you the Quad
-for good. At 13:30 the BFG fiend -- killed, it leaves you nothing but the
-BFG. At 15:00 (the clock hits zero) the run is CLEARED, the Cyber Delta comes
+for good. At 9:00 the BFG fiend -- killed, it leaves you nothing but the
+BFG. At 10:00 (the clock hits zero) the run is CLEARED, the Cyber Delta comes
 in, and from then on more of them, and Stalkers by the dozen. The clock runs
 on into the red.
 
@@ -27,10 +27,10 @@ float	QX_ROGUE_DELTA_HP	= 40000;	// the first Cyber Delta past zero (each next: 
 float	qx_rogue_deltas_in;		// (past zero) Cyber Deltas so far
 float	qx_rogue_jks_wait;		// the boss Stalker is on its way: give it scouts when it's out
 
-float	QX_ROGUE_EVERY		= 90;	// a boss every 90 seconds
-float	QX_ROGUE_END		= 900;	// 15:00: the clock hits zero
-float	QX_ROGUE_JKS_AT		= 720;	// 12:00
-float	QX_ROGUE_FIEND_AT	= 810;	// 13:30
+float	QX_ROGUE_EVERY		= 60;	// a boss every 60 seconds
+float	QX_ROGUE_END		= 600;	// 10:00: the clock hits zero
+float	QX_ROGUE_JKS_AT		= 480;	// 8:00
+float	QX_ROGUE_FIEND_AT	= 540;	// 9:00
 float	QX_ROGUE_WEAPONS	= 127;	// SG .. LG (the IT_ bits a run can be kept from)
 
 // worldspawn (QX_TurboWorld): the extra monsters a ROGUE run brings
@@ -399,7 +399,7 @@ void(vector org, entity who) QX_RogueBFGStorm =
 		sound (who, CHAN_AUTO, "weapons/zap.wav", 1, ATTN_NORM);
 };
 
-// 15:00: every monster on the field in pieces (no rewards from it), a breather
+// 10:00: every monster on the field in pieces (no rewards from it), a breather
 void(entity p) QX_RogueWipe =
 {
 	local entity e;
@@ -741,8 +741,8 @@ void(entity p, float t) QX_RogueThink =
 		qx_turbo_score = qx_turbo_score + 10000;
 		sound (world, CHAN_AUTO, "qx/achieve.wav", 1, ATTN_NONE);
 		QX_RogueWipe (p);			// the whole field in pieces, as in Vampire Survivors
-		QX_Center (p, "15:00\n\nRUN CLEARED\n\nthe CYBER DELTA is coming\nand more of them", "", "", "");
-		QX_Msg (p, "TURBO: 15:00 survived. RUN CLEARED. Now see how long you last.\n", "", "", "");
+		QX_Center (p, "10:00\n\nRUN CLEARED\n\nthe CYBER DELTA is coming\nand more of them", "", "", "");
+		QX_Msg (p, "TURBO: 10:00 survived. RUN CLEARED. Now see how long you last.\n", "", "", "");
 		qx_turbo_next = time + 5;		// (a breather before the horde comes back)
 		qx_rogue_delta_next = time + 4;		// the first Cyber Delta, in a moment
 		qx_rogue_jks_next = time + 10;

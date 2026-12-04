@@ -36,20 +36,20 @@ void() QX_RogueStart;
 float(float t) QX_RogueHordeT;
 void(entity p, float t) QX_RogueThink;
 void(entity targ) QX_RogueBossDown;
-float	qx_rogue_cleared;	// (ROGUE) past 15:00
+float	qx_rogue_cleared;	// (ROGUE) past 10:00
 float	qx_rogue_won;		// (ROGUE) weapon bosses down
 .float	qx_rogue_boss;		// (ROGUE) a boss: 1..7 the weapon bosses, 8 the Stalker, 9 the BFG fiend
 float	qx_turbo_clock;		// the HUD clock's last second (qx_me_clock)
 
 // the clock at the top of the screen (the QX engine draws qx_me_clock):
-// CLASSIC counts up, TURBO down from 15:00 and on into the red
+// CLASSIC counts up, TURBO down from 10:00 and on into the red
 void(float t) QX_TurboClock =
 {
 	local float mn, sc, v;
 	local string m, z;
 
 	if (qx_rogue)
-		v = ceil (900 - t);		// 15:00 (QX_ROGUE_END) down to 0:00, then -0:01 ...
+		v = ceil (600 - t);		// 10:00 (QX_ROGUE_END) down to 0:00, then -0:01 ...
 	else
 		v = floor (t);
 	if (v == qx_turbo_clock)
@@ -309,7 +309,7 @@ void() QX_TurboThink =
 		QX_ArenaItems ();			// the pickups come back, as in deathmatch
 		QX_PlayTrack (qx_maptrack);		// each mode its own theme (CLASSIC track15, TURBO track14)
 		if (qx_rogue)
-			QX_Center (p, "QX ME  TURBO\n\na boss every 90 seconds\nkill it for a new weapon\n\nlast 15:00", "", "", "");
+			QX_Center (p, "QX ME  TURBO\n\na boss every 60 seconds\nkill it for a new weapon\n\nlast 10:00", "", "", "");
 		else
 			QX_Center (p, "QX ME  CLASSIC\n\nthe horde is coming\nhow long can you last?", "", "", "");
 		sound (world, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NONE);
@@ -354,7 +354,7 @@ void() QX_TurboThink =
 	}
 
 	// the horde: more on the field and sooner, the longer you last
-	// (TURBO: on a slower clock, and held to 60 until 15:00)
+	// (TURBO: on a slower clock, and held to 60 until 10:00)
 	th = t;
 	if (qx_rogue)
 		th = t / 2;
