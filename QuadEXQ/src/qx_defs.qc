@@ -32,10 +32,13 @@ float	QX_BOSS_HP		= 2;	// map boss: extra HP on top of elite
 float	QX_BOSS_MUSIC_TRACK	= 1;	// music/track01.mp3 (or CD track) while fighting the boss
 float	QX_ROGUE_BFG_RATE	= 1.5;	// QX ME TURBO: the BFG fires this often (was 3.5)
 float	QX_ROGUE_RUSH		= 570;	// QX ME TURBO 9:30: the rush -- every kind out, the horde at full tilt till zero
-float	QX_ROGUE_SKILL		= 50;	// QX ME TURBO's PlayerSkill, the whole run (yours isn't touched)
+float	QX_ROGUE_SKILL		= 50;	// QX ME TURBO's PlayerSkill, the whole run (yours isn't touched) ...
+float	QX_ROGUE_SKILL2		= 100;	// ... and from lap 2 on
+float	qx_rogue_skill;			// (QX ME TURBO) the PlayerSkill it's held at now
 float	QX_TURBO_MUSIC_TRACK	= 14;	// music/track14.mp3: QX ME TURBO's theme
+float	QX_TURBO_LAP2_TRACK	= 13;	// music/track13.mp3: QX ME TURBO, lap 2 on
 float	QX_CLASSIC_MUSIC_TRACK	= 15;	// music/track15.mp3: QX ME CLASSIC's theme
-// (track13: TURBO's second lap, track16: MEGA -- for later)
+// (track16: MEGA -- for later)
 float	QX_BOSS_MUSIC_RANGE	= 500;	// (unused: the boss music now starts when the boss spots you)
 float	QX_SCOUTS		= 2;	// scouts escorting each map boss (squad of 3)
 float	QX_SKILL_DEATH		= 20;	// PlayerSkill lost on death

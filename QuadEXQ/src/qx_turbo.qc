@@ -14,7 +14,8 @@ corpses are cleared away after a while, and none of the campaign's business
 
 void(entity client, string s1, string s2, string s3, string s4, string s5, string s6, string s7, string s8) qx_sprint8 = #24;
 
-float	qx_turbo_t0;		// when the run started (0: not yet)
+float	qx_turbo_t0;		// when the run (TURBO: this lap) started (0: not yet)
+float	qx_turbo_tbase;		// (TURBO) the run's time before this lap
 float	qx_turbo_next;		// the next time the horde comes in
 float	qx_turbo_kills;
 float	qx_turbo_score;
@@ -36,6 +37,10 @@ void() QX_RogueStart;
 float(float t) QX_RogueHordeT;
 void(entity p, float t) QX_RogueThink;
 void(entity targ) QX_RogueBossDown;
+void() QX_RogueDeltaDown;
+.float	qx_rogue_delta;		// (ROGUE) a Cyber Delta past zero (its kill: the lap menu)
+float	qx_rogue_lap;		// (ROGUE) the lap (1, 2, ...)
+float	qx_rogue_cashout;	// (ROGUE) you picked END THE RUN
 float	qx_rogue_cleared;	// (ROGUE) past 10:00
 float	qx_rogue_won;		// (ROGUE) weapon bosses down
 .float	qx_rogue_boss;		// (ROGUE) a boss: 1..7 the weapon bosses, 8 the Stalker, 9 the BFG fiend
@@ -275,7 +280,7 @@ void(entity targ) QX_TurboKill =
 		return;
 	if (!(targ.flags & FL_MONSTER))
 		return;
-	t = time - qx_turbo_t0;
+	t = qx_turbo_tbase + time - qx_turbo_t0;	// (the whole run's time)
 	pts = 10 + floor (targ.max_health / 2);
 	pts = floor (pts * (1 + t / 120));
 	qx_turbo_kills = qx_turbo_kills + 1;
@@ -285,6 +290,11 @@ void(entity targ) QX_TurboKill =
 	{
 		QX_RogueBossDown (targ);
 		targ.qx_rogue_boss = 0;
+	}
+	if (qx_rogue && targ.qx_rogue_delta)
+	{	// a Cyber Delta down: lap 2? go on? or call it a run?
+		targ.qx_rogue_delta = 0;
+		QX_RogueDeltaDown ();
 	}
 };
 
@@ -407,6 +417,13 @@ string() QX_TurboDeathLine =
 {
 	local float r;
 
+	if (qx_rogue_cashout)
+	{	// (you picked END THE RUN)
+		r = floor (random () * 3);
+		if (r < 1)	return "CASHED OUT. GIBBED ANYWAY.";
+		if (r < 2)	return "YOU WALKED AWAY. IN PIECES.";
+		return "SEE YOU NEXT RUN";
+	}
 	if (qx_rogue && qx_rogue_cleared)
 	{	// (past zero: you won, and then you didn't)
 		r = floor (random () * 4);
@@ -448,6 +465,10 @@ void(float t, float rec, float newbest, float best) QX_TurboCard =
 	QX_CE ();
 
 	QX_CB ("text");
+	if (qx_rogue_lap > 1)
+	{
+		QX_LS ("LAP "); QX_LN (qx_rogue_lap); QX_LS ("   ");
+	}
 	QX_LS ("TIME "); QX_LT (t);
 	QX_LS ("   KILLS "); QX_LN (qx_turbo_kills);
 	if (!newbest)
@@ -522,7 +543,7 @@ void() QX_TurboDied =
 	if (!qx_turbo_t0 || time < qx_turbo_t0)
 		t = 0;
 	else
-		t = time - qx_turbo_t0;
+		t = qx_turbo_tbase + time - qx_turbo_t0;	// (the whole run, every lap)
 	qx_turbo_over = time;
 	rec = !cvar ("qx_cheated");
 	if (qx_rogue)

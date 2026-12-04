@@ -50,8 +50,10 @@ void() QX_RogueWorld =
 		return;
 	// PlayerSkill: a fixed 50 for the run. Yours (the cvar) is left as it is:
 	// QX_SetSkill and the sync in StartFrame don't write it in a TURBO run
-	qx_lasttier = floor (QX_ROGUE_SKILL / 10);	// (no "PlayerSkill up" banner for it)
-	QX_SetSkill (QX_ROGUE_SKILL);
+	qx_rogue_lap = 1;
+	qx_rogue_skill = QX_ROGUE_SKILL;
+	qx_lasttier = floor (qx_rogue_skill / 10);	// (no "PlayerSkill up" banner for it)
+	QX_SetSkill (qx_rogue_skill);
 	qx_exq_skill = QX_ExqSkillFor (qx_pskill);
 	skill = qx_exq_skill;
 	QX_PrecacheMonster ("monster_demon2");
@@ -318,6 +320,7 @@ float(entity p) QX_RogueDelta =
 	}
 	m.netname = "CYBER DELTA";
 	m.skin = 1;
+	m.qx_rogue_delta = 1;
 	// TURBO's endgame (a Quad BFG, a Quad Thunderbolt) took the Ender's
 	// 1666 in a blink: 40000, and each one after a quarter tougher still
 	// (set before its first think: PlayerSkill scales from this)
@@ -414,6 +417,7 @@ void(entity p) QX_RogueWipe =
 		if (e.health > 0)
 		{
 			e.qx_rogue_boss = 0;		// (a boss still up: no reward for this)
+			e.qx_rogue_delta = 0;		// (a Cyber Delta: no lap menu for it)
 			e.qx_revenant = 0;		// (and nothing comes back)
 			e.qx_gen = 2;
 			e.qx_stalk_lava = 0;
@@ -432,6 +436,7 @@ float	qx_rogue_offer;			// waiting for a pick
 float	qx_rogue_offer_at;		// (re-open it if the menu went away)
 float	qx_rogue_o1, qx_rogue_o2, qx_rogue_o3;
 string	qx_rogue_got;			// what the boss gave you
+float	qx_rogue_lapmenu;		// the menu up is the lap menu (a Cyber Delta down), not the bonuses
 
 float	QX_RB_COUNT	= 8;
 
@@ -513,6 +518,15 @@ void(entity p) QX_RogueMenu =		// (re)open it
 	stuffcmd (p, "qx_bonus \"");
 	stuffcmd (p, qx_rogue_got);
 	stuffcmd (p, "\" \"");
+	if (qx_rogue_lapmenu)
+	{
+		if (qx_rogue_lap == 1)
+			stuffcmd (p, "LAP 2  (PlayerSkill 100)");
+		else
+			stuffcmd (p, "ONE MORE LAP  (PlayerSkill 100)");
+		stuffcmd (p, "\" \"KEEP GOING  (more Deltas)\" \"END THE RUN\"\n");
+		return;
+	}
 	stuffcmd (p, QX_RBName (qx_rogue_o1));
 	stuffcmd (p, "\" \"");
 	stuffcmd (p, QX_RBName (qx_rogue_o2));
@@ -544,6 +558,91 @@ void(entity p, string got) QX_RogueOffer =
 	QX_RogueMenu (p);
 };
 
+// --- laps: a Cyber Delta down (past zero) -> the lap menu:
+// LAP 2 (the clock back to 10:00, your weapons gone -- the bosses have them
+// again -- your bonuses kept, PlayerSkill 100, track13), KEEP GOING (more
+// Deltas), END THE RUN (you're done: the card)
+void(entity p) QX_RogueLapStart =
+{
+	local entity oself;
+
+	qx_turbo_tbase = qx_turbo_tbase + time - qx_turbo_t0;
+	qx_turbo_t0 = time;
+	qx_turbo_next = time + 3;
+	qx_rogue_lap = qx_rogue_lap + 1;
+
+	// the field clean, the schedule from the top
+	QX_RogueWipe (p);
+	qx_rogue_wmask = IT_AXE | IT_SHOTGUN;
+	qx_rogue_next = QX_ROGUE_EVERY;
+	qx_rogue_wave = 0;
+	qx_rogue_won = 0;
+	qx_rogue_quad = 0;
+	qx_rogue_bfg = 0;
+	qx_rogue_cleared = 0;
+	qx_rogue_rushed = 0;
+	qx_rogue_jks_wait = 0;
+
+	// your weapons gone (the bonuses stay): axe and shotgun, no Quad, no golden hand
+	p.items = p.items - (p.items & (QX_ROGUE_WEAPONS | IT_QUAD)) + IT_SHOTGUN;
+	p.super_damage_finished = 0;
+	p.qx_lefthand = 0;
+	oself = self;
+	self = p;
+	self.weapon = IT_SHOTGUN;
+	W_SetCurrentAmmo ();
+	self = oself;
+
+	// PlayerSkill 100 from here on
+	qx_rogue_skill = QX_ROGUE_SKILL2;
+	qx_lasttier = floor (qx_rogue_skill / 10);
+	QX_SetSkill (qx_rogue_skill);
+	qx_exq_skill = QX_ExqSkillFor (qx_pskill);
+	skill = qx_exq_skill;
+
+	qx_maptrack = QX_TURBO_LAP2_TRACK;
+	QX_PlayTrack (qx_maptrack);
+	QX_TurboClock (0);
+	qx_turbo_score = qx_turbo_score + 10000;
+	sound (world, CHAN_AUTO, "qx/achieve.wav", 1, ATTN_NONE);
+	QX_Center (p, "LAP ", ftos (qx_rogue_lap), "\n\nPlayerSkill 100\nyour weapons are gone\nthe bosses have them again", "");
+	QX_LB ();
+	QX_LS ("    TURBO LAP ");
+	QX_LN (qx_rogue_lap);
+	QX_LS (" at ");
+	QX_LT (qx_turbo_tbase);
+	QX_LE ();
+};
+
+void(entity p, float k) QX_RogueLapPick =
+{
+	if (k == 1)
+		QX_RogueLapStart (p);
+	else if (k == 3)
+	{	// END THE RUN: the run's over, you with it
+		qx_rogue_cashout = 1;
+		T_Damage (p, world, world, 50000);
+	}
+	// (2: KEEP GOING -- nothing to do)
+};
+
+// QX_TurboKill: a Cyber Delta down
+void() QX_RogueDeltaDown =
+{
+	local entity p;
+
+	p = QX_FindLivePlayer ();
+	if (!p || qx_rogue_offer)
+		return;			// (a menu up already: this one passes)
+	if (cvar ("qx_bonus_pick") == 0)
+		return;			// (no menu in this engine: just go on)
+	qx_rogue_lapmenu = 1;
+	qx_rogue_got = "";
+	cvar_set ("qx_bonus_pick", "-1");
+	qx_rogue_offer = 1;
+	QX_RogueMenu (p);
+};
+
 // every frame while a pick is due (the game only runs again once the menu is gone)
 void(entity p) QX_RogueOfferThink =
 {
@@ -554,6 +653,12 @@ void(entity p) QX_RogueOfferThink =
 	{
 		cvar_set ("qx_bonus_pick", "-1");
 		qx_rogue_offer = 0;
+		if (qx_rogue_lapmenu)
+		{
+			qx_rogue_lapmenu = 0;
+			QX_RogueLapPick (p, k);
+			return;
+		}
 		if (k == 1)			QX_RBApply (p, qx_rogue_o1);
 		else if (k == 2)	QX_RBApply (p, qx_rogue_o2);
 		else				QX_RBApply (p, qx_rogue_o3);

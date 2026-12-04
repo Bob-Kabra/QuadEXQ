@@ -123,7 +123,7 @@ void(float v) QX_SetSkill =
 	local float tier;
 
 	if (qx_rogue)
-		v = QX_ROGUE_SKILL;		// QX ME TURBO: PlayerSkill stays put (your own is kept aside)
+		v = qx_rogue_skill;		// QX ME TURBO: PlayerSkill stays put (your own is kept aside)
 	if (v < 0)
 		v = 0;
 	if (v > QX_SKILL_MAX)
