@@ -2408,6 +2408,9 @@ float() QX_AIRun =
 		}
 		if (!self.qx_announced)
 		if (en.flags & FL_CLIENT)
+		if (qx_rogue)
+			self.qx_announced = 1;	// (QX ME TURBO: elites by the dozen, and its bosses have their own banner)
+		else
 		{
 			self.qx_announced = 1;
 			if (self.qx_isboss)
@@ -3129,7 +3132,7 @@ void() QX_ReviveThink =
 		WriteByte (MSG_ALL, 3);		// svc_updatestat
 		WriteByte (MSG_ALL, 12);	// STAT_TOTALMONSTERS
 		WriteLong (MSG_ALL, total_monsters);
-		QX_RiftTell (self.qx_home, "!!! JET KNIGHT STALKER !!!");
+		QX_RiftTell (self.qx_home, "!!! JET KNIGHT STALKER !!!");	// (every one, TURBO too: you want to know)
 		QX_MsgAll ("A golden knight steps out of the slipgate. It doesn't die.\n", "", "", "");
 		sound (m, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NONE);
 		remove (self);
@@ -3141,8 +3144,11 @@ void() QX_ReviveThink =
 	WriteByte (MSG_ALL, 3);		// svc_updatestat
 	WriteByte (MSG_ALL, 12);	// STAT_TOTALMONSTERS
 	WriteLong (MSG_ALL, total_monsters);
-	QX_RiftTell (self.qx_home, "REINFORCEMENTS!");
-	QX_MsgAll ("Something came back from the dead...\n", "", "", "");
+	if (!qx_rogue)
+	{	// (QX ME TURBO: something always is -- no banner each)
+		QX_RiftTell (self.qx_home, "REINFORCEMENTS!");
+		QX_MsgAll ("Something came back from the dead...\n", "", "", "");
+	}
 	remove (self);
 };
 
@@ -3218,7 +3224,8 @@ void() QX_RiftWarn =
 	setmodel (self, "progs/s_rift.spr");		// the BFG ball gone black and purple
 	self.effects = EF_DIMLIGHT;
 	sound (self, CHAN_VOICE, "weapons/lstart.wav", 1, ATTN_NORM);
-	QX_RiftTell (self.qx_home, "The slipgate is raging...");
+	if (!qx_rogue)
+		QX_RiftTell (self.qx_home, "The slipgate is raging...");
 	self.think = QX_RiftCrackle;
 	self.nextthink = time + 0.1;
 };
@@ -3589,7 +3596,8 @@ void(entity targ, entity attacker) QX_OnKilled =
 		if (targ.qx_elite)
 		{
 			g = 5;
-			QX_Msg (attacker, "ELITE DOWN!\n", "", "", "");
+			if (!qx_rogue)
+				QX_Msg (attacker, "ELITE DOWN!\n", "", "", "");
 		}
 		attacker.qx_kills = attacker.qx_kills + 1;
 		QX_GainSkill (g);

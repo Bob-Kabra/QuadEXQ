@@ -755,6 +755,9 @@ void(string gibname, float dm) ThrowGib =
 
 void(string gibname, float dm) ThrowHead =
 {
+	if (qx_rogue)
+	if (!(self.flags & FL_CLIENT))
+		gibname = "";		// QuadEXQ: QX ME TURBO -- no heads (hundreds of them, all over the field)
 	setmodel (self, gibname);
 	self.frame = 0;
 	self.nextthink = -1;

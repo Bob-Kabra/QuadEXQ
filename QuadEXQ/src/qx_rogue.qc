@@ -716,6 +716,20 @@ void(entity p) QX_RogueOfferThink =
 		QX_RogueMenu (p);		// (the menu went away without a pick: again)
 };
 
+// a boss / a Cyber Delta down: the body goes at once, in a flash (its
+// sparkle left lying there looked like a boss still up)
+void(entity m) QX_RogueBodyGone =
+{
+	m.effects = 0;
+	setmodel (m, "");
+	WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
+	WriteByte (MSG_BROADCAST, TE_EXPLOSION);
+	WriteCoord (MSG_BROADCAST, m.origin_x);
+	WriteCoord (MSG_BROADCAST, m.origin_y);
+	WriteCoord (MSG_BROADCAST, m.origin_z);
+	spawn_tfog (m.origin);
+};
+
 // a boss down (QX_TurboKill): its reward
 void(entity targ) QX_RogueBossDown =
 {

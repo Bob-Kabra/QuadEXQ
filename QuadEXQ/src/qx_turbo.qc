@@ -38,6 +38,8 @@ float(float t) QX_RogueHordeT;
 void(entity p, float t) QX_RogueThink;
 void(entity targ) QX_RogueBossDown;
 void() QX_RogueDeltaDown;
+void(entity m) QX_RogueBodyGone;
+.float	qx_turbo_horde;		// one of the horde (QX_TurboSpawn)
 .float	qx_rogue_delta;		// (ROGUE) a Cyber Delta past zero (its kill: the lap menu)
 float	qx_rogue_lap;		// (ROGUE) the lap (1, 2, ...)
 float	qx_rogue_cashout;	// (ROGUE) you picked END THE RUN
@@ -244,6 +246,7 @@ void(entity s, entity p) QX_TurboSpawn =
 	setorigin (m, s.origin + '0 0 8');
 	m.angles_y = vectoyaw (p.origin - s.origin);
 	m.qx_hunt = 1;
+	m.qx_turbo_horde = 1;		// (counts against the horde's cap)
 	oself = self;
 	self = m;
 	qx_respawning = TRUE;		// (precaches were done at worldspawn)
@@ -290,10 +293,12 @@ void(entity targ) QX_TurboKill =
 	{
 		QX_RogueBossDown (targ);
 		targ.qx_rogue_boss = 0;
+		QX_RogueBodyGone (targ);
 	}
 	if (qx_rogue && targ.qx_rogue_delta)
 	{	// a Cyber Delta down: lap 2? go on? or call it a run?
 		targ.qx_rogue_delta = 0;
+		QX_RogueBodyGone (targ);
 		QX_RogueDeltaDown ();
 	}
 };
@@ -348,7 +353,10 @@ void() QX_TurboThink =
 			if (m.flags & FL_MONSTER)
 			{
 				if (m.health > 0)
-					n = n + 1;
+				{
+					if (m.qx_turbo_horde || !qx_rogue)
+						n = n + 1;	// (TURBO: the horde's own -- bosses, scouts, Stalkers, Deltas don't block it)
+				}
 				else if (!m.qx_turbo_dead)
 					m.qx_turbo_dead = time;
 				else if (time > m.qx_turbo_dead + QX_TURBO_CORPSE)
