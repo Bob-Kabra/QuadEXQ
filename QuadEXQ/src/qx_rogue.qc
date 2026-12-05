@@ -512,7 +512,11 @@ void(entity p, float b) QX_RBApply =
 	self = oself;
 };
 
-void(entity p) QX_RogueMenu =		// (re)open it
+// (re)open it.  The command goes in pieces (no strcat here), and the piece
+// with the newline must be the newline alone: the engine puts a line break
+// in before the first piece that ends in one (cutscene protection) -- with
+// options in that piece, the command came apart and the menu never opened
+void(entity p) QX_RogueMenu =
 {
 	qx_rogue_offer_at = time + 0.5;
 	stuffcmd (p, "qx_bonus \"");
@@ -524,7 +528,8 @@ void(entity p) QX_RogueMenu =		// (re)open it
 			stuffcmd (p, "LAP 2  (PlayerSkill 100)");
 		else
 			stuffcmd (p, "ONE MORE LAP  (PlayerSkill 100)");
-		stuffcmd (p, "\" \"KEEP GOING  (more Deltas)\" \"END THE RUN\"\n");
+		stuffcmd (p, "\" \"KEEP GOING  (more Deltas)\" \"END THE RUN\"");
+		stuffcmd (p, "\n");
 		return;
 	}
 	stuffcmd (p, QX_RBName (qx_rogue_o1));
@@ -532,7 +537,8 @@ void(entity p) QX_RogueMenu =		// (re)open it
 	stuffcmd (p, QX_RBName (qx_rogue_o2));
 	stuffcmd (p, "\" \"");
 	stuffcmd (p, QX_RBName (qx_rogue_o3));
-	stuffcmd (p, "\"\n");
+	stuffcmd (p, "\"");
+	stuffcmd (p, "\n");
 };
 
 void(entity p, string got) QX_RogueOffer =
@@ -637,7 +643,7 @@ void() QX_RogueDeltaDown =
 	if (cvar ("qx_bonus_pick") == 0)
 		return;			// (no menu in this engine: just go on)
 	qx_rogue_lapmenu = 1;
-	qx_rogue_got = "";
+	qx_rogue_got = "LAST WORD";	// ("you get the LAST WORD")
 	cvar_set ("qx_bonus_pick", "-1");
 	qx_rogue_offer = 1;
 	QX_RogueMenu (p);
