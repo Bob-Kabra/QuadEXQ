@@ -75,7 +75,11 @@ local float dist;
 		particle (zapped.origin + '0 0 -20', '0 0 -40', 15, 40);	// smoke from the pack
 	}
 	if (qx_rogue && (self.qx_chainfrom.flags & FL_CLIENT))
-		T_Damage (zapped, self.owner, self.qx_chainfrom, self.dmg);	// QuadEXQ: QX ME TURBO -- your kill, in your stats
+	{	// QuadEXQ: QX ME TURBO -- your kill, in your stats (the Stalker: knocked down only)
+		qx_rogue_bolt = TRUE;
+		T_Damage (zapped, self.owner, self.qx_chainfrom, self.dmg);
+		qx_rogue_bolt = FALSE;
+	}
 	else
 		T_Damage (zapped, self.owner, self.owner, self.dmg);
 	

@@ -398,7 +398,9 @@ void(vector org, entity who) QX_RogueBFGStorm =
 				WriteCoord (MSG_BROADCAST, to_y);
 				WriteCoord (MSG_BROADCAST, to_z);
 				particle (to, '0 0 100', 225, 40);
+				qx_rogue_bolt = TRUE;
 				T_Damage (e, who, who, QX_ROGUE_STORM_DMG);
+				qx_rogue_bolt = FALSE;
 				n = n + 1;
 			}
 		}

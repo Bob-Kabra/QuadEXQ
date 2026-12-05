@@ -183,6 +183,12 @@ void(entity targ, entity inflictor, entity attacker, float damage) T_Damage=
 			damage = targ.max_health + 1;
 	}
 
+// QuadEXQ: QX ME TURBO -- the BFG's lightning (its bolts, its chains) only
+// knocks the Stalker down: the ball square on is what puts it in pieces
+	if (targ.qx_stalker)
+	if (qx_rogue_bolt)
+		damage = targ.max_health * (QX_STALKER_DOWN + 0.05);
+
 // QuadEXQ: the Jet Knight Stalker's sword (or its jet charge) takes your Quad
 	if (attacker.qx_stalker)
 	if (inflictor == attacker)
