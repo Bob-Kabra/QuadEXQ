@@ -57,7 +57,7 @@ void() QX_RogueWorld =
 	qx_exq_skill = QX_ExqSkillFor (qx_pskill);
 	skill = qx_exq_skill;
 	QX_PrecacheMonster ("monster_demon2");
-	QX_PrecacheMonster ("monster_me");
+	QX_PrecacheMonster ("monster_shambler_QUTF");
 	qx_rogue_cyber = TRUE;			// (monster_cyber: the real one, here)
 	QX_PrecacheMonster ("monster_cyber");
 	qx_rogue_cyber = FALSE;
@@ -107,7 +107,7 @@ string(float n) QX_RogueBossClass =
 	if (n == 4) return "monster_shalrath";
 	if (n == 5) return "monster_shambler";
 	if (n == 6) return "monster_enforcertank";
-	return "monster_me";
+	return "monster_shambler_QUTF";	// (the Juggernaut: the Mega Enforcer went down too easily)
 };
 
 string(float n) QX_RogueBossName =
@@ -118,7 +118,7 @@ string(float n) QX_RogueBossName =
 	if (n == 4) return "VORE";
 	if (n == 5) return "SHAMBLER";
 	if (n == 6) return "TANK ENFORCER";
-	if (n == 7) return "MEGA ENFORCER";
+	if (n == 7) return "JUGGERNAUT";
 	if (n == 8) return "JET KNIGHT STALKER";
 	return "BFG FIEND";
 };
