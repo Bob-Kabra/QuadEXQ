@@ -363,6 +363,11 @@ void() QX_TurboThink =
 		QX_DuelArmorThink ();
 	}
 
+	// (TURBO past zero: no horde -- the Cyber Deltas and the Stalkers are
+	// plenty, and with the horde on top the engine ran out of room)
+	if (qx_rogue && qx_rogue_cleared)
+		return;
+
 	// the horde: more on the field and sooner, the longer you last
 	// (TURBO: on a slower clock, and held to 60 until 10:00)
 	th = t;

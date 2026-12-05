@@ -23,6 +23,9 @@ float	qx_rogue_quad;			// the Stalker's down: the Quad for good
 float	qx_rogue_bfg;			// the BFG fiend's down: the BFG and nothing else
 float	qx_rogue_delta_next;		// (past zero) the next Cyber Delta
 float	qx_rogue_jks_next;		// (past zero) the next Stalker
+float	QX_ROGUE_DELTA_EVERY	= 30;	// past zero: a Cyber Delta this often (6 at most) ...
+float	QX_ROGUE_JKS_EVERY	= 2;	// ... a Stalker this often ...
+float	QX_ROGUE_JKS_MAX	= 10;	// ... this many at most (and no horde)
 float	QX_ROGUE_DELTA_HP	= 40000;	// the first Cyber Delta past zero (each next: x1.25)
 float	qx_rogue_deltas_in;		// (past zero) Cyber Deltas so far
 float	qx_rogue_rushed;		// 9:30: the rush is on (announced)
@@ -868,14 +871,14 @@ void(entity p, float t) QX_RogueThink =
 		QX_RogueWipe (p);			// the whole field in pieces, as in Vampire Survivors
 		QX_Center (p, "10:00\n\nRUN CLEARED\n\nthe CYBER DELTA is coming\nand more of them", "", "", "");
 		QX_Msg (p, "TURBO: 10:00 survived. RUN CLEARED. Now see how long you last.\n", "", "", "");
-		qx_turbo_next = time + 5;		// (a breather before the horde comes back)
+		qx_turbo_next = time + 5;		// (the horde stays away now: only Deltas and Stalkers)
 		qx_rogue_delta_next = time + 4;		// the first Cyber Delta, in a moment
 		qx_rogue_jks_next = time + 10;
 		return;
 	}
 	if (time > qx_rogue_delta_next)
 	{
-		qx_rogue_delta_next = time + 60;
+		qx_rogue_delta_next = time + QX_ROGUE_DELTA_EVERY;
 		if (QX_RogueDeltas () >= 6)
 			qx_rogue_delta_next = time + 5;
 		else if (!QX_RogueDelta (p))
@@ -883,8 +886,8 @@ void(entity p, float t) QX_RogueThink =
 	}
 	if (time > qx_rogue_jks_next)
 	{
-		qx_rogue_jks_next = time + 6 + random () * 6;
-		if (QX_RogueStalkers () < 6)
+		qx_rogue_jks_next = time + QX_ROGUE_JKS_EVERY;
+		if (QX_RogueStalkers () < QX_ROGUE_JKS_MAX)
 			QX_RogueStalkerIn (p);
 	}
 };
