@@ -1,5 +1,5 @@
 ==============================================================================
-  QuadEXQ  v1.40
+  QuadEXQ  v1.50
   "The harder you fight, the slower the world gets.
    The better you play, the smarter they get."
 ==============================================================================
@@ -62,6 +62,9 @@ fork), which adds the HUD, music switching, checkpoints and more.
                                    track02-11 is on the way)
         music\track12.mp3       <- "Quad EXQ Theme", the end map's
                                    music (included)
+        music\track13.mp3       <- QX ME TURBO, lap 2 on (included)
+        music\track14.mp3       <- QX ME TURBO's theme (included)
+        music\track15.mp3       <- QX ME CLASSIC's theme (included)
         sound\player\taunt.wav  <- auto-melee shout (optional)
         demos\             <- your replays, fastest clears and ghosts
                               (QX.exe makes it)
@@ -93,7 +96,7 @@ fork), which adds the HUD, music switching, checkpoints and more.
     NEW GAME      start over (go to the start map)
     LOAD / SAVE
     LEVELS        level select
-    QX ME         QX TURBO ME (Mega Edition): the endless horde
+    QX ME         the horde modes: TURBO, CLASSIC (MEGA coming soon)
 
   CONTINUE is drawn in the real Quake menu font, put together at startup
   from your own id1 menu pictures.
@@ -108,20 +111,56 @@ fork), which adds the HUD, music switching, checkpoints and more.
   at the top. Choosing CONTINUE or NEW GAME during a game asks you to
   confirm.
 
-  QX TURBO ME (QX ME in the menu, or "map qxturbo")
-    One big field floating over the abyss, and a horde that never stops.
-    They come in through slipgates all over the field -- more of them,
-    faster, and worse ones as the clock runs: dogs, grunts and knights at
-    first, then Scrags, Enforcers, Ogres, Zombies, Fiends, Spawn, Death
-    Knights, Vores, and from three and a half minutes, Shamblers.
-      - Weapons round the middle, armor, megahealth and the Quad up on
-        the platforms; pickups come back as in deathmatch.
-      - Every kill scores, more the longer you last (x2 at two minutes,
-        x3 at four).
-      - One life. When you die the run is over: your time, kills and
-        score, and FIRE to go again. The best score and the longest run
-        are kept (qx_turbo_best, qx_turbo_besttime) -- not with cheats.
-      - No checkpoints, no PlayerSkill changes, no Rune Hunter calls.
+  QX ME (QX Mega Edition) -- pick a mode:
+
+    TURBO     ten minutes to live; the bosses bring the weapons
+    MEGA      coming soon
+    CLASSIC   the endless horde (v1.40's QX TURBO ME)
+
+  Both on one big field floating over the abyss, with a horde that never
+  stops coming in through slipgates. One life: when you die the run is
+  over -- the run's card (score, time, kills, and every weapon's time,
+  damage, kills and DPS) and FIRE to go again. A clock at the top of the
+  screen, your kills under it. No checkpoints, no Rune Hunter calls, and
+  your own PlayerSkill is left alone.
+
+  TURBO
+    The clock counts down from 10:00. No weapons on the field, no ammo to
+    find -- you never run out -- and no Megahealth. You start with the axe
+    and the shotgun (and no knights till you have the nailgun).
+      - Every minute a BOSS comes through a slipgate, with two scouts.
+        Each boss you kill hands you the next weapon: SSG, NG, SNG, GL,
+        RL, LG, then the Golden Left Hand.
+      - A boss down, the game stops: pick one of three bonuses (max health,
+        damage, regen, lifesteal, red armor, megahealth, adrenaline, a
+        Quad), with your weapons' stats so far.
+      - 8:00: the Jet Knight Stalker, as a boss. In pieces, it leaves you
+        the Quad for good.
+      - 9:00: the BFG fiend. Killed, it leaves you the BFG -- and nothing
+        else. (TURBO's BFG fires fast and throws a bolt at everything in
+        sight.)
+      - 9:30: FINAL RUSH. Every kind of monster, as many as fast as it
+        goes. Delta Team shows up (no reason).
+      - 10:00: RUN CLEARED. The whole field in pieces, and in comes the
+        Cyber Delta -- the real one -- then another every 30 seconds,
+        each tougher, and a Stalker every two (the horde stays away).
+        The clock runs on into the red.
+      - A Cyber Delta down: LAP 2 (the clock back to 10:00, your weapons
+        gone, your bonuses and the Quad for good kept, PlayerSkill 100),
+        KEEP GOING, or END THE RUN.
+      - Your own blast throws you (rocket jumps) but doesn't hurt you.
+        PlayerSkill is held at 50 (100 from lap 2).
+      - The best score and the longest run: qx_me_turbo_best,
+        qx_me_turbo_besttime.
+
+  CLASSIC
+    The horde as it was: more of them, faster, and worse ones as the clock
+    runs, from dogs and grunts to Shamblers. Weapons, armor, megahealth and
+    the Quad on the field, back as in deathmatch. Every kill scores, more
+    the longer you last. The best: qx_turbo_best, qx_turbo_besttime.
+
+  (TURBO's menu, clock and card need the QuadEXQ engine. Elsewhere,
+  "map qxturbo" plays CLASSIC.)
 
 
 ==============================================================================
@@ -708,6 +747,8 @@ fork), which adds the HUD, music switching, checkpoints and more.
                            and the ending goes on as if you'd won
   impulse 159              Jet Knight Stalker test: a raging slipgate near
                            you, and out it comes
+  impulse 160              QX ME test: the clock 2 minutes on (that run
+                           sets no record)
 
   QuadEXQ engine:
   scr_qxhud 0/1            show the HUD (default 1)
@@ -815,6 +856,22 @@ fork), which adds the HUD, music switching, checkpoints and more.
 ==============================================================================
  13. Version history
 ==============================================================================
+
+  v1.50
+    - QX ME TURBO: ten minutes to live, a boss every minute and each one a
+      weapon, a bonus to pick after it, the Stalker's Quad for good, the
+      BFG fiend's BFG, the FINAL RUSH with Delta Team, the Cyber Delta at
+      zero, and laps. Its own theme (track14, lap 2: track13).
+    - QX ME is a menu now: TURBO, MEGA (coming soon), CLASSIC (v1.40's
+      horde, with its own theme, track15).
+    - The QX ME clock at the top, kills under it, the run's card when you
+      die, and when you go down, something silly to read.
+    - The axe, the left hand and a jump on its head get through the Mega
+      Enforcer's and the Tank Enforcer's shields.
+    - Auto melee and the left-hand swat: your weapon comes back even with
+      the fire button held (you could be left shooting with the fist up).
+    - Engine: four times the beams and particles -- a big horde no longer
+      makes your Thunderbolt and rocket smoke vanish.
 
   v1.40
     - QX TURBO ME (QX ME in the Single Player menu): the endless horde on
@@ -1210,8 +1267,9 @@ fork), which adds the HUD, music switching, checkpoints and more.
   Some weapon ideas   QuadUTF - Bob Kabura
   Music               Bob Kabura. All of QuadEXQ's music (the track01
                       boss theme, track12 "Quad EXQ Theme" for the end
-                      map, and the coming soundtrack) is made with
-                      Mureka, an AI music generator.
+                      map, the QX ME themes track13-15, and the coming
+                      soundtrack) is made with Mureka, an AI music
+                      generator.
   Mega Enforcer, Riot Gun and Thunderbolt models
                       Zerstorer - Nihilism Unlimited
   Bots                FrikBot - Ryan "Frika C" Smith
