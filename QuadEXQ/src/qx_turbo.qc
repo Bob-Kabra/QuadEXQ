@@ -335,6 +335,8 @@ void() QX_TurboThink =
 	QX_TurboClock (t);
 	if (qx_rogue)
 		QX_RogueThink (p, t);
+	if (qx_turbo_t0 == time)
+		return;		// (a TURBO lap just began: next frame, on the new clock)
 
 	if (time > qx_turbo_scan)
 	{	// a look over the field: who's still standing, corpses away, pickups back

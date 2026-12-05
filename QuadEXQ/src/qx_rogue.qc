@@ -571,6 +571,36 @@ void(entity p, string got) QX_RogueOffer =
 // LAP 2 (the clock back to 10:00, your weapons gone -- the bosses have them
 // again -- your bonuses kept, PlayerSkill 100, track13), KEEP GOING (more
 // Deltas), END THE RUN (you're done: the card)
+// lap 2: the Stalkers go -- all but one (it's funnier with one left)
+void() QX_RogueStalkersOut =
+{
+	local entity e, n;
+	local float kept;
+
+	kept = 0;
+	e = nextent (world);
+	while (e)
+	{
+		n = nextent (e);
+		if (e.qx_stalker)
+		{
+			if (e.classname == "qx_revive")
+				remove (e);		// (one still on its way: not now)
+			else if (e.classname == "monster_knight")
+			{
+				if (e.health > 0 && !kept)
+					kept = 1;
+				else
+				{
+					spawn_tfog (e.origin);
+					remove (e);
+				}
+			}
+		}
+		e = n;
+	}
+};
+
 void(entity p) QX_RogueLapStart =
 {
 	local entity oself;
@@ -582,19 +612,25 @@ void(entity p) QX_RogueLapStart =
 
 	// the field clean, the schedule from the top
 	QX_RogueWipe (p);
+	QX_RogueStalkersOut ();
 	qx_rogue_wmask = IT_AXE | IT_SHOTGUN;
 	qx_rogue_next = QX_ROGUE_EVERY;
 	qx_rogue_wave = 0;
 	qx_rogue_won = 0;
-	qx_rogue_quad = 0;
+	// (qx_rogue_quad stays: the Quad for good comes with you -- lap 2 is hard enough)
 	qx_rogue_bfg = 0;
 	qx_rogue_cleared = 0;
 	qx_rogue_rushed = 0;
 	qx_rogue_jks_wait = 0;
 
-	// your weapons gone (the bonuses stay): axe and shotgun, no Quad, no golden hand
-	p.items = p.items - (p.items & (QX_ROGUE_WEAPONS | IT_QUAD)) + IT_SHOTGUN;
-	p.super_damage_finished = 0;
+	// your weapons gone (the bonuses and the Quad for good stay): axe and
+	// shotgun, no golden hand
+	p.items = p.items - (p.items & QX_ROGUE_WEAPONS) + IT_SHOTGUN;
+	if (!qx_rogue_quad)
+	{
+		p.items = p.items - (p.items & IT_QUAD);
+		p.super_damage_finished = 0;
+	}
 	p.qx_lefthand = 0;
 	oself = self;
 	self = p;
@@ -614,7 +650,10 @@ void(entity p) QX_RogueLapStart =
 	QX_TurboClock (0);
 	qx_turbo_score = qx_turbo_score + 10000;
 	sound (world, CHAN_AUTO, "qx/achieve.wav", 1, ATTN_NONE);
-	QX_Center (p, "LAP ", ftos (qx_rogue_lap), "\n\nPlayerSkill 100\nyour weapons are gone\nthe bosses have them again", "");
+	if (qx_rogue_quad)
+		QX_Center (p, "LAP ", ftos (qx_rogue_lap), "\n\nPlayerSkill 100\nyour weapons are gone (the Quad stays)\nthe bosses have them again", "");
+	else
+		QX_Center (p, "LAP ", ftos (qx_rogue_lap), "\n\nPlayerSkill 100\nyour weapons are gone\nthe bosses have them again", "");
 	QX_LB ();
 	QX_LS ("    TURBO LAP ");
 	QX_LN (qx_rogue_lap);
@@ -812,6 +851,8 @@ void(entity p, float t) QX_RogueThink =
 	QX_RogueWeapons (p);
 	if (qx_rogue_offer)
 		QX_RogueOfferThink (p);
+	if (qx_turbo_t0 == time)
+		return;		// (a lap just began: t is the old lap's -- past zero, it cleared the new lap at once, and no horde came)
 	if (p.qx_rb_regen)
 	if (p.health > 0 && p.health < p.max_health)
 	{	// (the REGEN bonus)

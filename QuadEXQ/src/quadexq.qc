@@ -133,6 +133,7 @@ void(float v) QX_SetSkill =
 		QX_MsgAll ("Super Nailgun: HOMING NAILS online\n", "", "", "");
 	qx_pskill = v;				// fractions are kept (log-like curve)
 	if (v >= QX_SKILL_MAX)
+	if (!qx_rogue)			// (QX ME TURBO's lap 2 hands you 100: not earned)
 		QX_AchMaxSkill ();
 	if (!qx_skillvar)
 		qx_skillvar = "temp1";
