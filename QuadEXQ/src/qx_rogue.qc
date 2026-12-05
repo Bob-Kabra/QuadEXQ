@@ -530,9 +530,9 @@ void(entity p) QX_RogueMenu =
 	if (qx_rogue_lapmenu)
 	{
 		if (qx_rogue_lap == 1)
-			stuffcmd (p, "LAP 2  (PlayerSkill 100)");
+			stuffcmd (p, "LAP 2  (NON NOOB!)");		// (PlayerSkill 100)
 		else
-			stuffcmd (p, "ONE MORE LAP  (PlayerSkill 100)");
+			stuffcmd (p, "ONE MORE LAP  (NON NOOB!)");
 		stuffcmd (p, "\" \"KEEP GOING  (more Deltas)\" \"END THE RUN\"");
 		stuffcmd (p, "\n");
 		return;
