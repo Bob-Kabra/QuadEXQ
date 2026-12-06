@@ -549,14 +549,25 @@ void() hurt_on =
 // falling in first no longer lets you through (the QX Abyss drop)
 void() hurt_touch =
 {
+	local float shield;
+
+	// QuadEXQ: a shield (the Mega Enforcer, the Tank Enforcer) doesn't keep
+	// the abyss or the lava off -- down there it dies like anything else
+	shield = QX_ShieldThrough (other);
 	if (other.takedamage)
 	{
 		if (other.qx_hurt_by == self && time < other.qx_hurt_next)
+		{
+			if (shield)
+				QX_ShieldBack (other);
 			return;
+		}
 		other.qx_hurt_by = self;
 		other.qx_hurt_next = time + 1;
 		T_Damage (other, self, self, self.dmg);
 	}
+	if (shield)
+		QX_ShieldBack (other);
 
 	return;
 };
