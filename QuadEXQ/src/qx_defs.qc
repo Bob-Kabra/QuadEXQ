@@ -386,6 +386,8 @@ void(vector org, entity who) QX_RogueBFGStorm;	// (QX ME TURBO) the BFG ball: a 
 .float	qx_rb_dmg;			// (QX ME TURBO bonus) +damage (0.15 = +15%)
 .float	qx_rb_steal;			// (QX ME TURBO bonus) lifesteal (0.03 = 3% of the damage you do)
 .float	qx_rb_regen;			// (QX ME TURBO bonus) HP a second
+.float	qx_rb_lotus;		// (QX ME TURBO bonus) killing blows you live through, at 1
+.float	qx_rb_ls_until;		// (QX ME TURBO) just lived through one: untouchable a moment
 float	qx_rogue_bolt;			// (QX ME TURBO) the BFG's lightning is hitting just now (the Stalker: down, not out)
 float	qx_rogue_cyber;			// (QX ME ROGUE) monster_cyber may be the real Cyber Delta just now
 

@@ -442,7 +442,9 @@ float	qx_rogue_o1, qx_rogue_o2, qx_rogue_o3;
 string	qx_rogue_got;			// what the boss gave you
 float	qx_rogue_lapmenu;		// the menu up is the lap menu (a Cyber Delta down), not the bonuses
 
-float	QX_RB_COUNT	= 8;
+float	QX_RB_COUNT	= 8;		// the common ones (1-8) ...
+float	QX_RB_LOTUS	= 9;		// ... and the rare one: a killing blow leaves you at 1, once
+float	QX_RB_LOTUS_CHANCE	= 0.1;	// (each of the three, this likely)
 
 string(float b) QX_RBName =
 {
@@ -453,6 +455,7 @@ string(float b) QX_RBName =
 	if (b == 5) return "RED ARMOR";
 	if (b == 6) return "MEGAHEALTH";
 	if (b == 7) return "ADRENALINE FULL";
+	if (b == QX_RB_LOTUS) return "LOTUS (survive once)";
 	return "QUAD 30 SECONDS";
 };
 
@@ -463,6 +466,9 @@ float(float a, float b) QX_RBPick =	// one not a or b
 	n = QX_RB_COUNT;
 	if (qx_rogue_quad)
 		n = n - 1;			// (the Quad for good already: no QUAD 30)
+	if (random () < QX_RB_LOTUS_CHANCE)
+	if (a != QX_RB_LOTUS && b != QX_RB_LOTUS)
+		return QX_RB_LOTUS;		// (now and then: the rare one)
 	r = 1 + floor (random () * n);
 	while (r == a || r == b)
 	{
@@ -501,6 +507,8 @@ void(entity p, float b) QX_RBApply =
 	}
 	else if (b == 7)
 		p.qx_adren = 100;
+	else if (b == QX_RB_LOTUS)
+		p.qx_rb_lotus = p.qx_rb_lotus + 1;	// (two picks: twice)
 	else
 	{
 		p.items = p.items | IT_QUAD;

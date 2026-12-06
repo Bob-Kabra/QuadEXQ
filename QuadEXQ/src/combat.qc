@@ -292,6 +292,24 @@ void(entity targ, entity inflictor, entity attacker, float damage) T_Damage=
 		if (attacker.health > attacker.max_health)
 			attacker.health = attacker.max_health;
 	}
+	if (qx_rogue)
+	if (targ.flags & FL_CLIENT)
+	if (inflictor.classname != "trigger_hurt")	// (not the abyss, not the lava: no saving you there)
+	{	// QuadEXQ: QX ME TURBO -- the LOTUS bonus: a killing blow leaves
+		// you at 1 (and a moment untouchable: the next one is right behind it)
+		if (time < targ.qx_rb_ls_until)
+			take = 0;
+		else if (targ.qx_rb_lotus > 0)
+		if (targ.health - take < 1)
+		{
+			targ.qx_rb_lotus = targ.qx_rb_lotus - 1;
+			take = targ.health - 1;
+			targ.qx_rb_ls_until = time + 1.5;
+			sound (targ, CHAN_ITEM, "items/protect3.wav", 1, ATTN_NONE);
+			stuffcmd (targ, "bf\n");
+			centerprint (targ, "!!! LOTUS !!!");
+		}
+	}
 	targ.health = targ.health - take;
 			
 	if (targ.health <= 0)
