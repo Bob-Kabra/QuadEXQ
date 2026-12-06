@@ -287,6 +287,9 @@ void(entity targ, entity attacker, float take) QX_StatHurt =
 	if (attacker.qx_stalker)
 		targ.qx_st_lastclass = "Jet Knight Stalker";	// (not just a knight)
 	targ.qx_st_lastelite = attacker.qx_elite;
+	targ.qx_st_lastdmg = take;
+	targ.qx_st_lasthp = targ.health;
+	targ.qx_st_lastboss = attacker.qx_isboss;
 	QX_AchRJump (targ, attacker);
 };
 

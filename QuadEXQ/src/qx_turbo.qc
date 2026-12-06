@@ -427,6 +427,18 @@ void() QX_TurboThink =
 	}
 };
 
+// who killed you (the run's log and card)
+string(entity p) QX_TurboKiller =
+{
+	if (qx_rogue_cashout)
+		return "your own choice";
+	if (p.qx_st_lastatk == p)
+		return "yourself";
+	if (p.qx_st_lastclass == "" || p.qx_st_lastclass == "worldspawn" || p.qx_st_lastclass == "trigger_hurt")
+		return "the abyss";
+	return p.qx_st_lastclass;
+};
+
 // what the card says when you go down (picked at random -- the sillier the better)
 string() QX_TurboDeathLine =
 {
@@ -490,6 +502,15 @@ void(float t, float rec, float newbest, float best) QX_TurboCard =
 	{
 		QX_LS ("   BEST "); QX_LN (best);
 	}
+	QX_CE ();
+
+	QX_CB ("text");
+	QX_LS ("KILLED BY ");
+	QX_LS (QX_TurboKiller (self));
+	if (self.qx_st_lastboss)
+		QX_LS (" (BOSS)");
+	else if (self.qx_st_lastelite)
+		QX_LS (" (ELITE)");
 	QX_CE ();
 
 	QX_CB ("text");
@@ -614,5 +635,19 @@ void() QX_TurboDied =
 	QX_LN (qx_turbo_score);
 	if (!rec)
 		QX_LS ("  (cheats used)");
+	QX_LE ();
+	QX_LB ();				// who did it, and how hard
+	QX_LS ("      killed by ");
+	QX_LS (QX_TurboKiller (self));
+	if (self.qx_st_lastboss)
+		QX_LS (" (boss)");
+	else if (self.qx_st_lastelite)
+		QX_LS (" (elite)");
+	QX_LS ("   last hit ");
+	QX_LN (self.qx_st_lastdmg);
+	QX_LS (" on ");
+	QX_LN (self.qx_st_lasthp);
+	QX_LS (" health   armor ");
+	QX_LN (self.armorvalue);
 	QX_LE ();
 };

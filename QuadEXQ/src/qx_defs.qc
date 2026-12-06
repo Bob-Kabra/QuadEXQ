@@ -137,6 +137,9 @@ string	qx_st_bossname;
 .entity	qx_st_lastatk;		// who hurt this player last
 .string	qx_st_lastclass;
 .float	qx_st_lastelite;
+.float	qx_st_lastdmg;		// (QX ME log) the last hit: how much ...
+.float	qx_st_lasthp;		// ... on how much health ...
+.float	qx_st_lastboss;		// ... and was it a boss
 .float	qx_st_cardtime;
 .float	qx_liq_next;
 .float	qx_splits;			// Vore family: splits used so far (on the root Vore)
