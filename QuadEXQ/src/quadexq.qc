@@ -772,7 +772,11 @@ float(float a, float q) QX_TimescaleFor =
 {
 	local float s;
 	if (q)
-		return QX_QUAD_TIMESCALE;
+	{	// the Quad: 400% (QX_QUAD_TIMESCALE) easing to 300% (QX_SLOW_MIN) as it runs out
+		s = QX_SLOW_MIN - (QX_SLOW_MIN - QX_QUAD_TIMESCALE) * (a - 3);
+		s = floor (s * 10 + 0.5) / 10;
+		return s;
+	}
 	if (a <= QX_SLOW_START)
 		return 1;
 	s = 1 - (1 - QX_SLOW_MIN) * (a - QX_SLOW_START) / (3 - QX_SLOW_START);
@@ -1376,6 +1380,16 @@ void() QX_SendHUD =
 		}
 	}
 
+	// the Quad's gauge: 400 .. 300 (%), 0 = no Quad (QuadEXQ engine)
+	v = 0;
+	if (fl & 8)
+		v = floor (300 + 100 * QX_QuadFrac (self) + 0.5);
+	if (full || v != self.qx_hs_quad)
+	{
+		self.qx_hs_quad = v;
+		QX_Stat (28, v);
+	}
+
 	// the duel score for the Tab scoreboard (QuadEXQ engine)
 	v = 0;
 	if (qx_duel)
@@ -1563,8 +1577,9 @@ void() QX_PlayerFrame =
 	if (self.super_damage_finished > time)
 	{
 		if (self.qx_amult < 3.99)
+		if (QX_QuadFrac (self) > 0.99)	// (a fresh one -- not the rush easing off)
 			QX_Center (self, "QUAD RUSH 400%\n\nthe world crawls", "", "", "");
-		a = 4;						// the Quad rule
+		a = 3 + QX_QuadFrac (self);		// the Quad rule: 400%, easing to 300% as it runs out
 	}
 	self.qx_amult = a;
 

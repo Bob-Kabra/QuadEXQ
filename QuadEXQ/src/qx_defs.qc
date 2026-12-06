@@ -313,6 +313,7 @@ vector(entity e) QX_ManualAim;
 vector(entity e) QX_AutoAim;
 float(entity e) QX_UsesAutoAim;
 .float	qx_hs_duel;			// last duel score sent to the HUD
+.float	qx_hs_quad;			// last Quad gauge sent to the HUD
 float(string n) QX_HunterIdx;
 string	qx_hunter_name;
 entity	qx_hunter;
@@ -384,6 +385,26 @@ void(vector org, entity who) QX_RogueBFGStorm;	// (QX ME TURBO) the BFG ball: a 
 .float	qx_rb_regen;			// (QX ME TURBO bonus) HP a second
 float	qx_rogue_bolt;			// (QX ME TURBO) the BFG's lightning is hitting just now (the Stalker: down, not out)
 float	qx_rogue_cyber;			// (QX ME ROGUE) monster_cyber may be the real Cyber Delta just now
+
+// QuadEXQ: the Quad's rush wears off -- 400% when you take it, down to 300%
+// as its last 30 seconds run out: the world's slowdown eases off with it
+// (the damage stays x4). The HUD gauge shows it. QX ME TURBO's Quad for good
+// stays at 400%.
+float	QX_QUAD_TIME		= 30;
+float	qx_rogue_quad;			// (QX ME TURBO) the Quad for good (qx_rogue.qc)
+float(entity a) QX_QuadFrac =		// 1 fresh .. 0 gone
+{
+	local float f;
+
+	if (qx_rogue && qx_rogue_quad && (a.flags & FL_CLIENT))
+		return 1;
+	f = (a.super_damage_finished - time) / QX_QUAD_TIME;
+	if (f > 1)
+		f = 1;
+	if (f < 0)
+		f = 0;
+	return f;
+};
 void() QX_TurboWorld;		// worldspawn: is it?
 void() QX_TurboThink;		// every frame: the horde
 void(entity targ) QX_TurboKill;	// a kill scores

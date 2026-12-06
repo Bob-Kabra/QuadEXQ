@@ -19,7 +19,6 @@ weak ones first, everything by the end.
 float	qx_rogue_wmask;			// the weapons you've won (IT_ bits)
 float	qx_rogue_next;			// the next boss (run time, seconds)
 float	qx_rogue_wave;			// bosses come so far
-float	qx_rogue_quad;			// the Stalker's down: the Quad for good
 float	qx_rogue_bfg;			// the BFG fiend's down: the BFG and nothing else
 float	qx_rogue_delta_next;		// (past zero) the next Cyber Delta
 float	qx_rogue_jks_next;		// (past zero) the next Stalker
