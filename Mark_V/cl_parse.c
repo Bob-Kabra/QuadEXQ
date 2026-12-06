@@ -2077,7 +2077,7 @@ void CL_ParseServerMessage (cbool *found_server_command)
 				Host_Error ("svc_updatestat: %d is invalid", i);
 
 			cl.stats[i] = MSG_ReadLong ();
-			if (i >= STAT_QX_FLAGS && i <= STAT_QX_DUEL)
+			if (i >= STAT_QX_FLAGS && i <= STAT_QX_QUAD)
 				Sbar_Changed (); // QuadEXQ HUD
 			break;
 

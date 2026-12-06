@@ -435,6 +435,7 @@ typedef enum { ENUM_FORCE_INT_GCC_ (MAX_MARK_V)
 #define STAT_QX_BOSSYAW		25		// absolute yaw from player to boss (degrees)
 #define STAT_QX_BOSSDIST	26		// distance to boss (units)
 #define STAT_QX_DUEL		27		// Rune Hunter duel: 4096 | yours | theirs << 4 | hunter << 8, 0 = none
+#define STAT_QX_QUAD		28		// the Quad's gauge: 400 .. 300 (%) as it runs out, 0 = none / an older progs
 #define QX_F_ACTIVE		1
 #define QX_F_HASJET		2
 #define QX_F_BOSS		4

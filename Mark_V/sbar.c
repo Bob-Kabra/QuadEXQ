@@ -1904,9 +1904,14 @@ void Sbar_DrawQuadEXQ (void)
 	x = 40;
 	QX_StringAlt (4, y - 1, "ADR");
 	if (flags & QX_F_QUAD)
-	{
-		QX_Bar (x, y, 160, 6, 1.0f, QXC_QUAD);
-		Draw_String (x + 166, y - 1, "400%");
+	{	// the Quad: 400% when you take it, down to 300% as it runs out
+		// (the gauge drains; an older progs sends no gauge: a full 400%)
+		int quad = cl.stats[STAT_QX_QUAD];
+		if (quad < 300 || quad > 400)
+			quad = 400;
+		QX_Bar (x, y, 160, 6, (quad - 300) / 100.0f, QXC_QUAD);
+		c_snprintf1 (str, "%d%%", quad);
+		Draw_String (x + 166, y - 1, str);
 	}
 	else
 	{
