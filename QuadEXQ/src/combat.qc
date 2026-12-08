@@ -89,12 +89,11 @@ void(entity targ, entity attacker) Killed =
 	monster_death_use();
 	self.th_die ();
 
-	// QuadEXQ: loop 2 on, it shoots back as it dies -- unless it went to
-	// pieces (gibbed: ThrowHead made it a bouncing head)
+	// QuadEXQ: loop 2 on, Vengeance Lightning -- every monster you kill
+	// answers with a bolt (the BFG fiend's way), the more you overdid it the more
 	if (self.flags & FL_MONSTER)
 	if (!self.qx_ender_boss)
-	if (self.movetype != MOVETYPE_BOUNCE)
-		QX_Revenge (self, 0);
+		QX_VengeanceLightning (self, attacker, self.qx_overkill);
 	
 	self = oself;
 };
@@ -314,6 +313,7 @@ void(entity targ, entity inflictor, entity attacker, float damage) T_Damage=
 			
 	if (targ.health <= 0)
 	{
+		targ.qx_overkill = 0 - targ.health;	// QuadEXQ: (Killed holds health at -99 at most: the real overkill, here)
 		Killed (targ, attacker);
 		return;
 	}

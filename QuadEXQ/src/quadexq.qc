@@ -3847,6 +3847,93 @@ void() QX_FireBlaster =
 	newmis.think = SUB_Remove;
 };
 
+// ---------------------------------------------------------------- Vengeance Lightning
+// Loop 2 on (the end text's ONE MORE TIME?): every monster you kill answers
+// with a bolt of lightning, the way the BFG fiend does when it dies -- a
+// little one for a clean kill, more the harder you overdid it (the overkill,
+// what its health went below zero). More of it each loop. (It replaces loop
+// 2's "every monster shoots back as it dies": that one felt off.) It locks
+// on where you stand and strikes a moment later: keep moving and it misses.
+float	QX_VENGEANCE_BASE	= 4;	// the bolt: this much, a loop past the first ...
+float	QX_VENGEANCE_PART	= 0.05;	// ... plus this much of the overkill, a loop past the first ...
+float	QX_VENGEANCE_CAP		= 40;	// ... at most this, a loop past the first
+float	QX_VENGEANCE_DELAY	= 0.6;	// it locks on, and strikes this much later: move and it misses
+
+// the bolt strikes where you were when it was called down (self: the bolt)
+// -- still there, it's yours; moved, it hits the floor
+void() QX_VengeanceStrike =
+{
+	local vector org, to;
+	local entity p;
+
+	org = self.origin;
+	to = self.oldorigin;
+	p = self.enemy;
+	traceline (org, org + normalize (to - org) * (vlen (to - org) + 64), FALSE, self);
+	WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
+	WriteByte (MSG_BROADCAST, TE_LIGHTNING2);
+	WriteEntity (MSG_BROADCAST, self);
+	WriteCoord (MSG_BROADCAST, org_x);
+	WriteCoord (MSG_BROADCAST, org_y);
+	WriteCoord (MSG_BROADCAST, org_z);
+	WriteCoord (MSG_BROADCAST, trace_endpos_x);
+	WriteCoord (MSG_BROADCAST, trace_endpos_y);
+	WriteCoord (MSG_BROADCAST, trace_endpos_z);
+	sound (self, CHAN_AUTO, "weapons/lhit.wav", 1, ATTN_NORM);
+	if (trace_ent == p && p.health > 0)
+		T_Damage (p, self, self.owner, self.dmg);
+	else
+	{	// (missed: it scorches the floor)
+		WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
+		WriteByte (MSG_BROADCAST, TE_GUNSHOT);
+		WriteCoord (MSG_BROADCAST, trace_endpos_x);
+		WriteCoord (MSG_BROADCAST, trace_endpos_y);
+		WriteCoord (MSG_BROADCAST, trace_endpos_z);
+	}
+	self.think = SUB_Remove;
+	self.nextthink = time + 0.3;
+};
+
+void(entity src, entity killer, float over) QX_VengeanceLightning =
+{
+	local entity b;
+	local vector org, to;
+	local float f, d;
+
+	if (deathmatch || coop)
+		return;
+	if (!(killer.flags & FL_CLIENT) || killer.health <= 0)
+		return;
+	f = QX_RunLoop () - 1;
+	if (f < 1)
+		return;
+	org = src.origin + '0 0 16';
+	to = killer.origin + killer.view_ofs * 0.5;
+	if (vlen (to - org) > 1500)
+		return;
+	traceline (org, to, TRUE, src);
+	if (trace_fraction < 1)
+		return;						// (only what can see you)
+	d = floor ((QX_VENGEANCE_BASE + over * QX_VENGEANCE_PART) * f);
+	if (d > QX_VENGEANCE_CAP * f)
+		d = QX_VENGEANCE_CAP * f;
+
+	// it gathers on the body, locked on where you stand -- then strikes there:
+	// keep moving and it misses
+	b = spawn ();					// the bolt's own entity (one draws one beam)
+	b.classname = "qx_vengeance";
+	b.owner = src;
+	b.enemy = killer;
+	b.dmg = d;
+	setorigin (b, org);
+	b.oldorigin = to;
+	b.think = QX_VengeanceStrike;
+	b.nextthink = time + QX_VENGEANCE_DELAY;
+	particle (org, '0 0 40', 244, 40);		// (a blue gathering on the body)
+	particle (to, '0 0 0', 244, 12);		// (and a spark where it'll hit)
+	sound (b, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NORM);
+};
+
 // ---------------------------------------------------------------- revenge shots
 // Loop 2 on (the end text's ONE MORE TIME?), every monster shoots back as it
 // dies (but not when it's blown to pieces: Killed) -- a homage to the "uchikaeshi" of 2nd-loop shmups (Chou Ren Sha 68k):
