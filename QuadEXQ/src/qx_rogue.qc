@@ -753,6 +753,12 @@ void(entity targ) QX_RogueBossDown =
 	sound (p, CHAN_ITEM, "qx/achieve.wav", 1, ATTN_NONE);
 	if (targ.qx_rogue_boss == 8)
 	{
+		QX_LB ();		// (the log: it isn't a qx_isboss, so QX_StatKill says nothing of it)
+		QX_LS ("    BOSS Jet Knight Stalker down at ");
+		QX_LT (QX_RunTime (time));
+		QX_LS ("   PlayerSkill ");
+		QX_LN (qx_pskill);
+		QX_LE ();
 		qx_rogue_quad = 1;
 		if (cvar ("qx_bonus_pick") == 0)
 			QX_Center (p, "JET KNIGHT STALKER DOWN\n\nTHE QUAD IS YOURS\nfor good", "", "", "");

@@ -736,6 +736,9 @@ void(string gibname, float dm) ThrowGib =
 {
 	local	entity new;
 
+	if (qx_rogue)
+	if (random () < 0.67)
+		return;		// QuadEXQ: QX ME TURBO -- one gib in three (and gone soon): the horde's blood ate the engine's room
 	new = spawn();
 	new.origin = self.origin;
 	setmodel (new, gibname);
@@ -749,6 +752,8 @@ void(string gibname, float dm) ThrowGib =
 	new.think = SUB_Remove;
 	new.ltime = time;
 	new.nextthink = time + 10 + random()*10;
+	if (qx_rogue)
+		new.nextthink = time + 2 + random()*2;
 	new.frame = 0;
 	new.flags = 0;
 };
