@@ -137,7 +137,9 @@ void() QX_TurboWorld =
 	qx_turbo_score = 0;
 	QX_TurboPrecache ();
 	QX_RogueWorld ();
-	if (qx_rogue)
+	if (qx_rogue_from2)
+		qx_maptrack = QX_TURBO_LAP2_TRACK;	// TURBO from LAP 2: lap 2's
+	else if (qx_rogue)
 		qx_maptrack = QX_TURBO_MUSIC_TRACK;	// TURBO: its own theme
 	else
 		qx_maptrack = QX_CLASSIC_MUSIC_TRACK;	// CLASSIC: its own theme
@@ -323,7 +325,9 @@ void() QX_TurboThink =
 			QX_RogueStart ();		// (no weapons lying around: the bosses bring them)
 		QX_ArenaItems ();			// the pickups come back, as in deathmatch
 		QX_PlayTrack (qx_maptrack);		// each mode its own theme (CLASSIC track15, TURBO track14)
-		if (qx_rogue)
+		if (qx_rogue_from2)
+			QX_Center (p, "QX ME  TURBO  LAP 2\n\nPlayerSkill 100\nthe Quad for good\nand nothing else", "", "", "");
+		else if (qx_rogue)
 			QX_Center (p, "QX ME  TURBO\n\na boss every 60 seconds\nkill it for a new weapon\n\nlast 10:00", "", "", "");
 		else
 			QX_Center (p, "QX ME  CLASSIC\n\nthe horde is coming\nhow long can you last?", "", "", "");

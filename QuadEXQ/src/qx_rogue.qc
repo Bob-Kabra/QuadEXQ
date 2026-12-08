@@ -39,7 +39,9 @@ float	QX_ROGUE_WEAPONS	= 127;	// SG .. LG (the IT_ bits a run can be kept from)
 // worldspawn (QX_TurboWorld): the extra monsters a ROGUE run brings
 void() QX_RogueWorld =
 {
-	qx_rogue = (qx_turbo && cvar ("qx_me_mode") == 1);
+	// (qx_me_mode 3: TURBO from LAP 2 -- its first lap cleared once, the menu asks)
+	qx_rogue = (qx_turbo && (cvar ("qx_me_mode") == 1 || cvar ("qx_me_mode") == 3));
+	qx_rogue_from2 = (qx_rogue && cvar ("qx_me_mode") == 3);
 	qx_rogue_wmask = IT_AXE | IT_SHOTGUN;
 	qx_rogue_next = QX_ROGUE_EVERY;
 	qx_rogue_wave = 0;
@@ -54,6 +56,12 @@ void() QX_RogueWorld =
 	// QX_SetSkill and the sync in StartFrame don't write it in a TURBO run
 	qx_rogue_lap = 1;
 	qx_rogue_skill = QX_ROGUE_SKILL;
+	if (qx_rogue_from2)
+	{	// LAP 2 from the start: PlayerSkill 100, the Quad for good -- and nothing else
+		qx_rogue_lap = 2;
+		qx_rogue_skill = QX_ROGUE_SKILL2;
+		qx_rogue_quad = 1;
+	}
 	qx_lasttier = floor (qx_rogue_skill / 10);	// (no "PlayerSkill up" banner for it)
 	QX_SetSkill (qx_rogue_skill);
 	qx_exq_skill = QX_ExqSkillFor (qx_pskill);
@@ -937,6 +945,13 @@ void(entity p, float t) QX_RogueThink =
 	{
 		qx_rogue_cleared = 1;
 		qx_turbo_score = qx_turbo_score + 10000;
+		if (qx_rogue_lap == 1)
+		if (!cvar ("qx_cheated"))
+		if (!cvar ("qx_me_turbo_lap2"))
+		{	// the first lap cleared: from now on TURBO can start from LAP 2
+			cvar_set ("qx_me_turbo_lap2", "1");
+			QX_Msg (p, "TURBO: you can start from LAP 2 now (QX ME > TURBO)\n", "", "", "");
+		}
 		sound (world, CHAN_AUTO, "qx/achieve.wav", 1, ATTN_NONE);
 		QX_RogueWipe (p);			// the whole field in pieces, as in Vampire Survivors
 		QX_Center (p, "10:00\n\nRUN CLEARED\n\nthe CYBER DELTA is coming\nand more of them", "", "", "");
