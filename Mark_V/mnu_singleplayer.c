@@ -276,8 +276,24 @@ static const char *qx_me_notes[] = {
 
 static void QX_Do_Turbo_ (void);
 
+static int	qx_me_lapask;		// TURBO picked, its first lap cleared once: LAP 1 or LAP 2?
+
+static void QX_Me_Go (int mode, const char *name)
+{
+	qx_me_mode_picked = mode;
+	qx_me_active = false;
+	qx_me_lapask = false;
+	if (sv.active)	Mnu_Dialog_Modal_YesNo (QX_Do_Turbo_, NULL, "Leave this game for" NEWLINE "QX ME %s?", name);
+	else			QX_Do_Turbo_ ();
+}
+
 static void QX_Me_Leave (void)
 {
+	if (qx_me_lapask) {		// (back to the modes, on TURBO)
+		qx_me_lapask = false;
+		local_menu->cursor = 0;
+		return;
+	}
 	qx_me_active = false;
 	local_menu->cursor = qx_me_saved_cursor;
 	if (local_menu->cursor >= LOCAL_ITEMS_COUNT)
@@ -286,12 +302,19 @@ static void QX_Me_Leave (void)
 
 static void QX_Me_Start (int which)
 {
+	if (qx_me_lapask) {		// TURBO: LAP 1 (mode 1) or LAP 2 (mode 3)
+		if (which == 1)	QX_Me_Go (3, "TURBO LAP 2");
+		else			QX_Me_Go (1, "TURBO");
+		return;
+	}
 	if (qx_me_modes[which] == 2)
 		return;		// MEGA: not yet
-	qx_me_mode_picked = qx_me_modes[which];
-	qx_me_active = false;
-	if (sv.active)	Mnu_Dialog_Modal_YesNo (QX_Do_Turbo_, NULL, "Leave this game for" NEWLINE "QX ME %s?", qx_me_names[which]);
-	else			QX_Do_Turbo_ ();
+	if (qx_me_modes[which] == 1 && qx_me_turbo_lap2.value) {
+		qx_me_lapask = true;	// (its first lap cleared once: from which lap?)
+		local_menu->cursor = 0;
+		return;
+	}
+	QX_Me_Go (qx_me_modes[which], qx_me_names[which]);
 }
 
 static void QX_Me_Draw (void)
@@ -300,6 +323,21 @@ static void QX_Me_Draw (void)
 
 	if (qx_turbo_lmp)	M_DrawTransPic (72, 28, Draw_CachePic ("gfx/qx_turbo.lmp"), NO_HOTSPOTS_0, USE_IMAGE_SIZE_NEG1, USE_IMAGE_SIZE_NEG1);
 	else				M_PrintWhite (72, 36, "QX ME");
+	if (qx_me_lapask) {
+		static const char *laps[] = { "LAP 1", "LAP 2  (NON NOOB!)" };
+		static const char *notes[] = { "From the top: 10:00 to live.", "PlayerSkill 100. The Quad for good." };
+		M_PrintWhite (72, y, "TURBO");
+		y += 12;
+		Hotspots_Add (72, y, 24 * 8, 2 * 8, 2, hotspottype_button);
+		for (i = 0; i < 2; i++, y += 8) {
+			if (i == local_menu->cursor)	M_PrintWhite (80, y, laps[i]);
+			else							M_Print (80, y, laps[i]);
+		}
+		M_DrawCharacter (68, 68 + local_menu->cursor * 8, 12 + ((int)(realtime * 4) & 1));
+		M_Print (72, y + 8, notes[local_menu->cursor]);
+		M_Print (72, y + 36, "Enter: start   Esc: back");
+		return;
+	}
 	Hotspots_Add (72, y, 24 * 8, QX_ME_COUNT * 8, QX_ME_COUNT, hotspottype_button);
 	for (i = 0; i < QX_ME_COUNT; i++, y += 8) {
 		const char *s = qx_me_modes[i] == 2 ? "MEGA   (coming soon)" : qx_me_names[i];
@@ -369,8 +407,8 @@ LOCAL_EVENT (KeyPress) (key_scancode_e key, int hotspot)
 		switch (key) {
 		default:				// Nothing
 		case_break K_ESCAPE:	MENU_ROW_CHANGE_HARD_SOUND (); QX_Me_Leave ();
-		case_break K_DOWNARROW:	MENU_ROW_CHANGE_HARD_SOUND (); if (++local_menu->cursor >= QX_ME_COUNT) local_menu->cursor = 0;
-		case_break K_UPARROW:	MENU_ROW_CHANGE_HARD_SOUND (); if (--local_menu->cursor < 0) local_menu->cursor = QX_ME_COUNT - 1;
+		case_break K_DOWNARROW:	MENU_ROW_CHANGE_HARD_SOUND (); if (++local_menu->cursor >= (qx_me_lapask ? 2 : QX_ME_COUNT)) local_menu->cursor = 0;
+		case_break K_UPARROW:	MENU_ROW_CHANGE_HARD_SOUND (); if (--local_menu->cursor < 0) local_menu->cursor = (qx_me_lapask ? 2 : QX_ME_COUNT) - 1;
 		case_break K_ENTER:		QX_Me_Start (local_menu->cursor);
 		}
 		return;
@@ -408,6 +446,7 @@ LOCAL_EVENT (Enter_f) (lparse_t *unused)
 {
 	qx_pick_active = false;
 	qx_me_active = false;
+	qx_me_lapask = false;
 	QX_Continue_Scan ();	// a new autosave may exist since last time
 	Key_SetDest (key_menu); Menu_SetDest (LOCAL_MENU_STATE);
 }
