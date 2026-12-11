@@ -2959,7 +2959,9 @@ void(entity attacker, float take) QX_StalkerPain =
 	if (self.qx_stalk_down)
 		return;				// down already: it gets up when it gets up
 	self.qx_stalk_dmg = self.qx_stalk_dmg + take;
-	if (take >= self.max_health * QX_STALKER_DOWN
+	if (self.qx_final == 2 && !qx_last_slam)
+		self.qx_stalk_dmg = 0;		// (the last Stalker: only the third jet slam puts it down)
+	else if (take >= self.max_health * QX_STALKER_DOWN
 	 || self.qx_stalk_dmg >= QX_STALKER_DOWN_SUM * (1 + QX_PLAYER_DMG_SCALE * QX_F ()))
 	{	// a big one -- or enough of them, like a Zombie: down it goes
 		self.qx_stalk_dmg = 0;

@@ -913,7 +913,11 @@ void(float kind) QX_StalkerMk2 =
 {
 	self.qx_stalk_mk2 = kind;
 	if (qx_rogue_final)
+	{
 		self.qx_final = 1;		// (the final duel's: counted down to CLEARED)
+		if (kind == 2)
+			self.qx_final = 2;	// .. and the last of them
+	}
 	self.qx_tempo = QX_STALKER_MK2_TEMPO;
 	self.qx_jet_next = time + 0.5;
 	self.netname = "Jet Knight Stalker UNLEASHED";
@@ -1060,14 +1064,46 @@ void(entity p) QX_RogueFinalRam =
 		if (e.qx_stalker && e.health > 0 && !e.qx_stalk_down)
 		{
 			d = e.origin - p.origin;
+			// the last Stalker sees you coming: it jets aside
+			if (e.qx_final == 2)
+			if (vlen (d) < 260 && vlen (d) >= 90)
+			if (time > e.qx_last_dodge)
+			{
+				e.qx_last_dodge = time + 1.2;
+				if (random () < QX_LAST_DODGE)
+				{
+					makevectors (p.v_angle);
+					if (random () < 0.5)
+						e.velocity = v_right * 750 + '0 0 220';
+					else
+						e.velocity = v_right * -750 + '0 0 220';
+					e.flags = e.flags - (e.flags & FL_ONGROUND);
+					sound (e, CHAN_BODY, "hknight/attack1.wav", 1, ATTN_NORM);
+					particle (e.origin - '0 0 24', '0 0 -150', 230, 40);
+				}
+			}
 			if (vlen (d) < 90)
 			{
 				p.qx_jet_ram = 0;
 				sound (e, CHAN_WEAPON, "zombie/z_hit.wav", 1, ATTN_NORM);
 				particle (e.origin + '0 0 16', '0 0 0', 75, 60);
-				T_Damage (e, p, world, e.max_health * (QX_STALKER_DOWN + 0.05));	// (from the world: no Quad on it -- a knock, not a kill)
 				d = normalize (d);
 				p.velocity = d * -300 + '0 0 250';		// (and you bounce off)
+				if (e.qx_final == 2)
+				{	// the last one: three slams for a fall
+					e.qx_last_rams = e.qx_last_rams + 1;
+					if (e.qx_last_rams < QX_LAST_RAMS)
+					{
+						e.velocity = d * 400 + '0 0 200';	// (it staggers)
+						e.flags = e.flags - (e.flags & FL_ONGROUND);
+						QX_Center (p, "JET SLAM ", ftos (e.qx_last_rams), " / 3", "");
+						return;
+					}
+					e.qx_last_rams = 0;
+					qx_last_slam = TRUE;
+				}
+				T_Damage (e, p, world, e.max_health * (QX_STALKER_DOWN + 0.05));	// (from the world: no Quad on it -- a knock, not a kill)
+				qx_last_slam = FALSE;
 				if (e.qx_stalk_down > time)
 					QX_Center (p, "JET SLAM -- IT'S DOWN\n\nTHE LEFT HAND!", "", "", "");
 				return;
@@ -1116,7 +1152,11 @@ void(entity p) QX_RogueFinal =
 	{
 		qx_final_in = qx_final_in + 1;
 		if (kind == 2)
-			QX_Center (p, "!!! THE LAST STALKER !!!\n\nend it", "", "", "");
+		{
+			qx_maptrack = QX_LAST_TRACK;		// its march, to the end
+			QX_PlayTrack (qx_maptrack);
+			QX_Center (p, "!!! THE LAST STALKER !!!\n\nthree jet slams to drop it\nit gets up again -- end it", "", "", "");
+		}
 	}
 	else
 		qx_rogue_jks_next = time + 1;

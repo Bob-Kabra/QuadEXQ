@@ -212,7 +212,19 @@ void(entity targ, entity inflictor, entity attacker, float damage) T_Damage=
 	if (targ.qx_stalk_mk2 || targ.qx_stalk_chal)
 	{
 		if (qx_stalk_fist && targ.qx_stalk_down > time && !targ.qx_stalk_feint && attacker.flags & FL_CLIENT)
+		{
 			damage = targ.max_health + 1;
+			if (targ.qx_final == 2)
+			if (targ.qx_last_rises < QX_LAST_RISES)
+			{	// the last Stalker: it gets up again (that many times)
+				targ.qx_last_rises = targ.qx_last_rises + 1;
+				targ.qx_stalk_down = time;		// (its next think: up)
+				targ.qx_last_rams = 0;
+				damage = 1;
+				sound (targ, CHAN_VOICE, "hknight/sight1.wav", 1, ATTN_NONE);
+				QX_Center (attacker, "IT GETS UP AGAIN\n\n", ftos (QX_LAST_RISES + 1 - targ.qx_last_rises), " more", "");
+			}
+		}
 		else if (damage > targ.max_health * (QX_STALKER_DOWN + 0.05))
 			damage = targ.max_health * (QX_STALKER_DOWN + 0.05);
 	}

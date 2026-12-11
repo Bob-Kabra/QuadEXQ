@@ -487,6 +487,17 @@ float	qx_final_won;			// .. all of them: CLEARED (the run ends at qx_final_end)
 float	qx_final_end;
 float	qx_rogue_victory;		// the run ended CLEARED (its card)
 float	QX_FINAL_COUNT		= 5;	// Stalkers to end (the last one the big one)
+// THE LAST STALKER (the duel's fifth): three jet slams to put it down (nothing
+// else will), it gets up again from the left hand QX_LAST_RISES times, and it
+// jets aside from your slams; its march on track17
+float	QX_LAST_RAMS		= 3;	// jet slams to put it down
+float	QX_LAST_RISES		= 3;	// times it gets up from the left hand (ended the time after)
+float	QX_LAST_DODGE		= 0.6;	// your slam coming: it jets aside this often
+float	QX_LAST_TRACK		= 17;	// music/track17.mp3: the last Stalker's march
+.float	qx_last_rams;			// (the last Stalker) slams taken toward the next fall
+.float	qx_last_rises;			// .. times it got up from the left hand
+.float	qx_last_dodge;			// .. its next jet aside
+float	qx_last_slam;			// (QX_RogueFinalRam) the third slam is landing: down it may go
 float	QX_FINAL_AT_ONCE	= 2;	// .. at most this many about at once
 .float	qx_final;			// a Stalker of the final duel
 .float	qx_jet_ram;			// (you) a jet burst just now: fly into a Stalker and it's down
