@@ -410,6 +410,10 @@ void() monster_enforcer =
 	}
 	skillLevel = skill;	// QuadEXQ: EXQ skill = PlayerSkill / 32 (0..3), set at map load / after a death
 	spawncont = skillLevel * 0.25  + 0.75 * random();
+	if (qx_rogue)
+	if (spawncont > 0.7)
+	if (QX_RogueCountModel ("progs/enforce2.mdl") >= QX_ROGUE_CAP_ENF2)
+		spawncont = 0;		// QuadEXQ (TURBO): enough Tank / Mega Enforcers about -- a plain one
 	if(spawncont > 0.7){
 		if(spawncont>0.8)
 			monster_enforcertank();

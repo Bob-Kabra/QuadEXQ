@@ -931,6 +931,7 @@ void() QX_AirJet =
 		up = QX_JET_UP;						// full power (orange)
 	self.qx_jets = self.qx_jets + 1;
 	qx_st_jets = qx_st_jets + 1;
+	self.qx_jet_ram = time + 0.7;		// (the final duel: fly into a Stalker now and it's down)
 	self.flags = self.flags - FL_JUMPRELEASED;
 
 	if (self.velocity_z < 0)
@@ -980,7 +981,7 @@ void() QX_AutoMelee =
 {
 	local entity e, best;
 	local vector f, d, g;
-	local float gap, bestgap;
+	local float gap, bestgap, fist;
 
 	if (!self.ishuman)
 		return;
@@ -1029,12 +1030,15 @@ void() QX_AutoMelee =
 		return;
 
 	makevectors (self.v_angle);
+	fist = ((best.origin - self.origin) * v_right < 0);
+	if ((best.qx_stalk_mk2 || best.qx_stalk_chal) && best.qx_stalk_down > time)
+		fist = TRUE;				// the unleashed Stalker down: the left hand, whatever side
 	if (self.weapon == IT_AXE)
-	if ((best.origin - self.origin) * v_right >= 0)
+	if (!fist)
 		return;					// axe in hand: the right side is yours (fire button);
 							// the left hand is free, so it still punches
 	sound (self, CHAN_VOICE, "player/taunt.wav", 1, ATTN_NORM);
-	if ((best.origin - self.origin) * v_right < 0)
+	if (fist)
 	{	// on your left: the Golden Left Hand
 		self.qx_meleeing = 2;
 		self.effects = self.effects | EF_DIMLIGHT;	// it glows
@@ -1087,7 +1091,9 @@ void(float dash) QX_FireFist =
 	{
 		trace_ent.axhitme = 1;
 		SpawnBlood (org, self.v_angle, 500);
+		qx_stalk_fist = TRUE;		// (the unleashed Stalker, down: this is what ends it)
 		T_Damage (trace_ent, self, self, vdmg);
+		qx_stalk_fist = FALSE;
 		sound (self, CHAN_WEAPON, "player/gibtouch.wav", 1, ATTN_NORM);
 		if (shield)
 			QX_ShieldBack (trace_ent);
@@ -1128,8 +1134,9 @@ void() QX_VoreDeflect =
 		if (e.owner.flags & FL_CLIENT)
 		if (!(e.flags & (FL_MONSTER | FL_CLIENT | FL_ITEM)))
 		if (e.movetype == MOVETYPE_FLYMISSILE || e.movetype == MOVETYPE_BOUNCE || e.movetype == MOVETYPE_FLY || e.movetype == MOVETYPE_TOSS)
-		if (e.think != Plasma_Fly)		// not the plasma cannon's balls (too much)
-		if (!self.qx_stalker || e.classname == "missile" || e.classname == "grenade")	// (the Stalker: rockets and grenades)
+		if (e.think != Plasma_Fly || self.qx_stalk_mk2)		// not the plasma cannon's balls (too much) -- but the unleashed Stalker: everything
+		if (!self.qx_stalker || self.qx_stalk_mk2 || e.classname == "missile" || e.classname == "grenade")	// (the Stalker: rockets and grenades)
+		if (e.classname != "b1")			// (never the BFG's ball: square on, it's what knocks the Stalker down)
 		if (!self.qx_stalker || !e.owner.qx_delta)	// (.. but not Delta team's: they're its bane)
 		if (e.touch)
 		if (vlen (e.velocity) > 50)
@@ -1152,7 +1159,8 @@ void() QX_VoreDeflect =
 					e.qx_stalkswat = 1;	// (the real thing: you can't send it back)
 				if (e.enemy == self)
 					e.enemy = p;			// homing nails home in on you
-				sound (e, CHAN_AUTO, "weapons/ric2.wav", 1, ATTN_NORM);
+				if (e.think != Plasma_Fly || random () < 0.2)	// (the plasma comes by the dozen)
+					sound (e, CHAN_AUTO, "weapons/ric2.wav", 1, ATTN_NORM);
 				particle (e.origin, '0 0 0', 111, 30);
 				n = n + 1;
 			}
@@ -1162,6 +1170,8 @@ void() QX_VoreDeflect =
 	if (n)
 	{
 		self.qx_vore_swat = time + 0.3;		// a moment between swats
+		if (self.qx_stalk_mk2)
+			self.qx_vore_swat = time + 0.1;	// (unleashed: hardly one)
 		if (self.enemy.flags & FL_CLIENT)
 		if (time > self.enemy.qx_deflect_msg)
 		{
@@ -2376,6 +2386,11 @@ void() QX_JetStart =
 		spd = 1150 + 350 * QX_F ();
 		self.qx_jet_next = time + 1 + random ();
 		self.qx_jet_end = time + 1.6;
+		if (self.qx_stalk_mk2)
+		{	// unleashed: faster still, and no rest
+			spd = spd * 1.25;
+			self.qx_jet_next = time + 0.5 + random () * 0.5;
+		}
 	}
 	dir = normalize ((self.enemy.origin + '0 0 8') - self.origin);
 
@@ -2436,9 +2451,20 @@ float() QX_AIRun =
 		}
 	}
 
+	// the unleashed Stalker: a rocket at it, and it jumps it -- at you
+	if (self.qx_stalk_mk2)
+	if (QX_StalkerDodge ())
+		return TRUE;
+
+	// (QX ME TURBO LAP 2 on) a Cyber Delta about: the Stalker goes for it
+	if (self.qx_stalker)
+	if (QX_StalkerHuntDelta ())
+		en = self.enemy;
+
 	// the Stalker, out of reach: its left hand's lightning drags you in
 	// (standing in lava, much keener: it drags you down in there with it)
 	if (self.qx_stalker)
+	if (en.flags & FL_CLIENT)		// (you, not a Cyber Delta)
 	if (time > self.qx_stalk_beam_next)
 	if (vlen (en.origin - self.origin) > 300 || (self.qx_stalk_lava > time && vlen (en.origin - self.origin) > 100))
 	if (vlen (en.origin - self.origin) < 1100)
@@ -2674,6 +2700,8 @@ void(entity p, vector spot, float delay) QX_StalkerCall =
 	t.classname = "qx_revive";
 	t.qx_spawnclass = "monster_knight";
 	t.qx_stalker = 1;
+	t.qx_stalk_mk2 = qx_stalk_mk2_call;	// (unleashed? QX_ReviveThink passes it on)
+	t.qx_stalk_chal = qx_stalk_chal_call;	// (the Quad challenger? the same)
 	t.qx_home = spot;
 	t.qx_homeang = '0 0 0';
 	t.qx_homeang_y = vectoyaw (p.origin - spot);	// facing you
@@ -2808,6 +2836,21 @@ void() QX_StalkerBeamThink =
 		en.flags = en.flags - FL_ONGROUND;
 	T_Damage (en, self, self, 1.5);	// (a sting: the sword is the point)
 
+	// unleashed: plasma down the beam, like your Thunderbolt's -- and it hurts
+	if (self.qx_stalk_mk2)
+	if (time > self.qx_stalk_plasma)
+	{
+		self.qx_stalk_plasma = time + QX_STALKER_PLASMA_EVERY;
+		dir = normalize (en.origin + '0 0 8' - hand);
+		d = 0;
+		while (d < QX_STALKER_PLASMA_N)
+		{
+			Launchlaser2 (hand + '0 0 1' * d, dir, 1000 - 60 * d);
+			d = d + 1;
+		}
+		self.attack_finished = 0;	// (Launchlaser2 holds its own attacks: not the Stalker's)
+	}
+
 	self.think = QX_StalkerBeamThink;
 	self.nextthink = time + 0.1;
 };
@@ -2910,6 +2953,8 @@ void() QX_StalkerMissile = { QX_StalkerWind (2); };
 void(entity attacker, float take) QX_StalkerPain =
 {
 	self.max_health = QX_StalkerHP ();
+	if (self.qx_stalk_mk2 == 2)
+		self.max_health = self.max_health * 2;	// (in a Cyber Delta's place: twice as hard to knock down)
 	self.health = self.max_health;
 	if (self.qx_stalk_down)
 		return;				// down already: it gets up when it gets up
@@ -2921,7 +2966,17 @@ void(entity attacker, float take) QX_StalkerPain =
 		self.qx_stalk_beam = 0;		// (and lets go of you)
 		self.qx_stalk_beam_next = time + 4;
 		self.qx_stalk_down = time + 3 + random () * 2;
+		self.qx_stalk_feint = 0;
+		if (self.qx_stalk_mk2)
+		if (random () < QX_STALKER_FEINT_CHANCE)
+			self.qx_stalk_feint = 1;	// (it isn't down at all: come closer)
 		sound (self, CHAN_VOICE, "knight/kdeath.wav", 1, ATTN_NORM);
+		if (self.qx_stalk_mk2 || self.qx_stalk_chal)
+		if (attacker.flags & FL_CLIENT)
+		{
+			self.qx_stalk_msg = time + 3;
+			QX_Center (attacker, "IT'S DOWN\n\nGET IN THERE -- THE LEFT HAND!", "", "", "");
+		}
 		qx_stalk_down1 ();
 		return;
 	}
@@ -2931,7 +2986,12 @@ void(entity attacker, float take) QX_StalkerPain =
 	if (time > self.qx_stalk_msg)
 	{	// you're hitting it, and it doesn't care
 		self.qx_stalk_msg = time + 3;
-		QX_Center (attacker, "THE STALKER IS UNYIELDING\n\nonly one blow can end it", "", "", "");
+		if (self.qx_stalk_mk2)
+			QX_Center (attacker, "THE STALKER IS UNLEASHED\n\nknock it down, then the LEFT HAND", "", "", "");
+		else if (self.qx_stalk_chal)
+			QX_Center (attacker, "THE CHALLENGER\n\nknock it down, then the LEFT HAND\n(or just hold out)", "", "", "");
+		else
+			QX_Center (attacker, "THE STALKER IS UNYIELDING\n\nonly one blow can end it", "", "", "");
 	}
 	knight_pain (attacker, take);
 };
@@ -2939,6 +2999,35 @@ void(entity attacker, float take) QX_StalkerPain =
 // on the floor (qx_stalk_down10, every 0.1 s): time to get up?
 void() QX_StalkerLie =
 {
+	local entity p;
+
+	// the unleashed Stalker playing dead: come close and it's up, sword first
+	// (the tell: its jet still sputters now and then)
+	if (self.qx_stalk_feint)
+	{
+		if (random () < 0.08)
+			QX_StalkerFlames (2);
+		p = find (world, classname, "player");
+		while (p)
+		{
+			if (p.health > 0)
+			if (vlen (p.origin - self.origin) < QX_STALKER_FEINT_RANGE)
+			{
+				self.qx_stalk_feint = 0;
+				self.qx_stalk_down = 0;
+				self.health = self.max_health;
+				self.enemy = p;
+				self.ideal_yaw = vectoyaw (p.origin - self.origin);
+				self.angles_y = self.ideal_yaw;
+				sound (self, CHAN_VOICE, "knight/ksight.wav", 1, ATTN_NORM);
+				particle (self.origin, '0 0 60', 111, 40);
+				QX_Center (p, "IT WAS FAKING!", "", "", "");
+				knight_atk ();
+				return;
+			}
+			p = find (p, classname, "player");
+		}
+	}
 	if (time >= self.qx_stalk_down)
 	{
 		sound (self, CHAN_VOICE, "knight/ksight.wav", 1, ATTN_NORM);
@@ -2952,6 +3041,7 @@ void() QX_StalkerRisen =
 	local entity p;
 
 	self.qx_stalk_down = 0;
+	self.qx_stalk_feint = 0;
 	self.health = self.max_health;
 	p = QX_FindLivePlayer ();
 	if (p)
@@ -2980,7 +3070,8 @@ void() QX_StalkerDie =
 	p = find (world, classname, "player");
 	while (p)
 	{
-		QX_Center (p, "JET KNIGHT STALKER\n\nIN PIECES!", "", "", "");
+		if (!qx_rogue_final)		// (the final duel has its own count up)
+			QX_Center (p, "JET KNIGHT STALKER\n\nIN PIECES!", "", "", "");
 		p = find (p, classname, "player");
 	}
 	QX_MsgAll ("The Jet Knight Stalker is in pieces. For good.\n", "", "", "");
@@ -3132,7 +3223,16 @@ void() QX_ReviveThink =
 	qx_respawning = FALSE;
 	if (ok)
 	if (stalker)
+	{
 		QX_MakeStalker ();
+		if (oself.qx_stalk_mk2)
+			QX_StalkerMk2 (oself.qx_stalk_mk2);
+		if (oself.qx_stalk_chal)
+		{
+			self.qx_stalk_chal = 1;
+			self.netname = "Jet Knight Stalker (the challenger)";
+		}
+	}
 	self = oself;
 
 	if (!ok)
@@ -3147,7 +3247,10 @@ void() QX_ReviveThink =
 		WriteByte (MSG_ALL, 3);		// svc_updatestat
 		WriteByte (MSG_ALL, 12);	// STAT_TOTALMONSTERS
 		WriteLong (MSG_ALL, total_monsters);
-		QX_RiftTell (self.qx_home, "!!! JET KNIGHT STALKER !!!");	// (every one, TURBO too: you want to know)
+		if (m.qx_stalk_mk2)
+			QX_RiftTell (self.qx_home, "!!! JET KNIGHT STALKER -- UNLEASHED !!!");
+		else
+			QX_RiftTell (self.qx_home, "!!! JET KNIGHT STALKER !!!");	// (every one, TURBO too: you want to know)
 		QX_MsgAll ("A golden knight steps out of the slipgate. It doesn't die.\n", "", "", "");
 		sound (m, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NONE);
 		remove (self);
@@ -3905,6 +4008,8 @@ void(entity src, entity killer, float over) QX_VengeanceLightning =
 	if (!(killer.flags & FL_CLIENT) || killer.health <= 0)
 		return;
 	f = QX_RunLoop () - 1;
+	if (qx_rogue)
+		f = qx_rogue_lap - 2;		// (QX ME TURBO: from LAP 3 on)
 	if (f < 1)
 		return;
 	org = src.origin + '0 0 16';

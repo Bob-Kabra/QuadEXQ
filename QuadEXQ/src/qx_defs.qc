@@ -38,6 +38,7 @@ float	qx_rogue_skill;			// (QX ME TURBO) the PlayerSkill it's held at now
 float	QX_TURBO_MUSIC_TRACK	= 14;	// music/track14.mp3: QX ME TURBO's theme
 float	QX_TURBO_LAP2_TRACK	= 13;	// music/track13.mp3: QX ME TURBO, lap 2 on
 float	QX_CLASSIC_MUSIC_TRACK	= 15;	// music/track15.mp3: QX ME CLASSIC's theme
+float	QX_STALKER_TRACK	= 16;	// music/track16.mp3: the Stalker's theme (TURBO LAP 3 on, past zero: UNLEASHED)
 // (track16: MEGA -- for later)
 float	QX_BOSS_MUSIC_RANGE	= 500;	// (unused: the boss music now starts when the boss spots you)
 float	QX_SCOUTS		= 2;	// scouts escorting each map boss (squad of 3)
@@ -389,6 +390,7 @@ void(vector org, entity who) QX_RogueBFGStorm;	// (QX ME TURBO) the BFG ball: a 
 .float	qx_rb_lotus;		// (QX ME TURBO bonus) killing blows you live through, at 1
 .float	qx_rb_ls_until;		// (QX ME TURBO) just lived through one: untouchable a moment
 float	qx_rogue_bolt;			// (QX ME TURBO) the BFG's lightning is hitting just now (the Stalker: down, not out)
+float	qx_rogue_lap;			// (QX ME TURBO) the lap (1, 2, ...)
 float	qx_rogue_from2;			// (QX ME TURBO) this run started at LAP 2 (qx_me_mode 3)
 float	qx_rogue_cyber;			// (QX ME ROGUE) monster_cyber may be the real Cyber Delta just now
 
@@ -467,6 +469,71 @@ vector	qx_stalk_spot;
 float	qx_stalk_clear;		// (QX_StalkerSpotAt) the whole way to the spot in clear sight: no pillar in between
 void() QX_RiftWarn;
 void() QX_VoreDeflect;
+// (QX ME TURBO, LAP 3 on, past zero) the Stalker UNLEASHED: faster, it jumps
+// your rockets (at you), it swats everything back, plasma down its beam --
+// and nothing ends it but the Golden Left Hand while it's down
+.float	qx_stalk_mk2;			// 1 unleashed, 2 .. and in a Cyber Delta's place (its kill: the lap menu)
+.float	qx_stalk_dodge;			// .. its next look at your rockets
+.float	qx_stalk_plasma;		// .. its next plasma volley down the beam
+float	qx_stalk_fist;			// (QX_FireFist) the Golden Left Hand's punch is landing just now
+float	qx_stalk_mk2_call;		// (QX_StalkerCall) the Stalker on its way comes unleashed (1 / 2)
+// (QX ME TURBO LAP 3, past zero) THE FINAL DUEL: the axe and the left hand
+// only; jet into a Stalker to knock it down, the left hand ends it. Down
+// them all and the run is CLEARED (no LAP 4): MEGA unlocked, a trophy
+float	qx_rogue_final;			// the final duel is on
+float	qx_final_in;			// .. Stalkers sent in so far
+float	qx_final_down;			// .. and ended
+float	qx_final_won;			// .. all of them: CLEARED (the run ends at qx_final_end)
+float	qx_final_end;
+float	qx_rogue_victory;		// the run ended CLEARED (its card)
+float	QX_FINAL_COUNT		= 5;	// Stalkers to end (the last one the big one)
+float	QX_FINAL_AT_ONCE	= 2;	// .. at most this many about at once
+.float	qx_final;			// a Stalker of the final duel
+.float	qx_jet_ram;			// (you) a jet burst just now: fly into a Stalker and it's down
+float	QX_A2_TRUEJKS		= 2097152;	// (qx_ach2) the trophy
+void(entity p) QX_RogueFinalStart;
+void() QX_FinalTest;			// (impulse 164)
+void(entity targ) QX_RogueFinalKill;
+float() QX_RogueFinalLeft;
+float	QX_UNLEASHED_EVERY	= 6;	// (LAP 3 past zero) an unleashed Stalker this often ..
+float	QX_UNLEASHED_MAX	= 4;	// .. this many about at most (the big ones in a Cyber Delta's place included)
+float	QX_UNLEASHED_BIG_MAX	= 2;	// .. of which the big ones
+float	QX_STALKER_MK2_TEMPO	= 4;	// (the Stalker's 3)
+float	QX_STALKER_DODGE_CHANCE	= 0.7;	// a rocket at it: it jumps it, at you, this often
+float	QX_STALKER_PLASMA_EVERY	= 0.3;	// a plasma volley down the beam this often ..
+float	QX_STALKER_PLASMA_N	= 2;	// .. this many balls (15 each, the Enforcer's)
+float	QX_STALKER_FEINT_CHANCE	= 0.3;	// a fall this often is a feint: it lies there ..
+float	QX_STALKER_FEINT_RANGE	= 140;	// .. and you come this close: up at once, the sword
+.float	qx_stalk_feint;			// (the unleashed Stalker) this fall is a feint -- the left hand does nothing
+void(float kind) QX_StalkerMk2;
+// (QX ME TURBO) the QUAD CHALLENGE: the Quad for good already yours, a Quad
+// picked up calls a Stalker -- hold out 20 s: a bonus; knock it down and end
+// it with the left hand: a LOTUS too
+.float	qx_stalk_chal;			// the challenger (down + the left hand ends it, like the unleashed one)
+float	qx_stalk_chal_call;		// (QX_StalkerCall) the Stalker on its way is the challenger
+float	qx_chal_until;			// the challenge is on till then (0: none)
+float	qx_chal_won;			// .. the challenger went down for good
+float	QX_CHAL_TIME		= 20;	// hold out this long
+void(entity p) QX_RogueChallenge;
+void(entity targ) QX_RogueChalDown;
+void() QOgreNukeExplode;		// (ogre_qutf.qc)
+void() QX_LavaReport;
+.float	qx_rogue_delta;		// (ROGUE) a Cyber Delta past zero (its kill: the lap menu)
+// (QX ME TURBO) PlayerSkill 100 turns nearly every Enforcer into a Tank / Mega
+// Enforcer and every Death Knight into a Bane / Lord / Super -- only so many
+// of the big ones about at once; past that, one step down
+float	QX_ROGUE_CAP_BANE	= 2;	// Banes alive (past that: a Lord)
+float	QX_ROGUE_CAP_ENF2	= 3;	// Tank + Mega Enforcers alive (past that: a plain Enforcer)
+float(string c) QX_RogueCountClass;
+float(string m) QX_RogueCountModel;
+// (QX ME TURBO LAP 2 on) the Stalker and the Cyber Delta at war: the
+// Stalker goes for it, and its sword takes this much of it a blow
+float	QX_STALKER_VS_DELTA	= 0.26;
+.float	qx_stalk_hunt;			// (the Stalker) its next look for a Cyber Delta
+float() QX_StalkerHuntDelta;
+.float	qx_home_die;			// (HomeThink) a homing ball goes by then, whatever			// (qx_rogue.qc, impulse 163)
+void() QX_NukeTest;			// (ogre_qutf.qc, impulse 162)
+float() QX_StalkerDodge;
 float	QX_FIST_ADREN		= 10;	// Golden Left Hand, per hit (3 hits a swing): adrenaline % / this
 float	QX_FIST_SPEED		= 15;	//   + your speed / this (QuadUTF had 50 + speed / 3)	// the eel's electric zap was brutal: x0.75
 void() QX_AutoDeflect;		// show the arena's map name and title at this time

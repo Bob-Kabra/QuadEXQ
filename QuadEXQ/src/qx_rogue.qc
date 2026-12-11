@@ -433,6 +433,8 @@ void(entity p) QX_RogueWipe =
 			e.qx_revenant = 0;		// (and nothing comes back)
 			e.qx_gen = 2;
 			e.qx_stalk_lava = 0;
+			e.qx_stalk_mk2 = 0;		// (the unleashed Stalker too: the wipe ends it)
+			e.qx_stalk_chal = 0;		// (and the Quad challenger)
 			e.takedamage = DAMAGE_AIM;	// (shields too)
 			T_Damage (e, p, p, 50000);
 		}
@@ -635,6 +637,9 @@ void(entity p) QX_RogueLapStart =
 	qx_rogue_wave = 0;
 	qx_rogue_won = 0;
 	// (qx_rogue_quad stays: the Quad for good comes with you -- lap 2 is hard enough)
+	qx_chal_until = 0;		// (a Quad challenge still on: off -- the new lap's clock)
+	qx_rogue_final = 0;
+	qx_final_won = 0;
 	qx_rogue_bfg = 0;
 	qx_rogue_cleared = 0;
 	qx_rogue_rushed = 0;
@@ -682,6 +687,7 @@ void(entity p) QX_RogueLapStart =
 void(entity p, float k) QX_RogueLapPick =
 {
 	if (k == 1)
+	if (qx_rogue_lap < 3)		// (no LAP 4)
 		QX_RogueLapStart (p);
 	else if (k == 3)
 	{	// END THE RUN: the run's over, you with it
@@ -699,6 +705,8 @@ void() QX_RogueDeltaDown =
 	p = QX_FindLivePlayer ();
 	if (!p || qx_rogue_offer)
 		return;			// (a menu up already: this one passes)
+	if (qx_rogue_final || qx_rogue_lap >= 3)
+		return;			// (LAP 3: no LAP 4 -- the final duel ends the run)
 	if (cvar ("qx_bonus_pick") == 0)
 		return;			// (no menu in this engine: just go on)
 	qx_rogue_lapmenu = 1;
@@ -860,6 +868,20 @@ void(entity p) QX_RogueWeapons =
 			p.super_time = 1;
 		}
 	}
+	if (qx_rogue_final)
+	{	// the final duel: the axe (and the left hand), nothing else
+		p.items = p.items - (p.items & QX_ROGUE_WEAPONS);
+		p.items = p.items | IT_AXE;
+		if (p.weapon != IT_AXE)
+		{
+			oself = self;
+			self = p;
+			self.weapon = IT_AXE;
+			W_SetCurrentAmmo ();
+			self = oself;
+		}
+		return;
+	}
 	if (qx_rogue_bfg)
 	{
 		p.items = p.items - (p.items & QX_ROGUE_WEAPONS);
@@ -883,6 +905,358 @@ void(entity p) QX_RogueWeapons =
 };
 
 // every frame of the run (QX_TurboThink), t = the run's time
+// ---------------------------------------------------------------- the Stalker unleashed (LAP 3 on, past zero)
+
+// self = a Stalker just made (QX_ReviveThink): unleash it
+// (kind 2: in a Cyber Delta's place -- brighter, harder to knock down, and its kill opens the lap menu)
+void(float kind) QX_StalkerMk2 =
+{
+	self.qx_stalk_mk2 = kind;
+	if (qx_rogue_final)
+		self.qx_final = 1;		// (the final duel's: counted down to CLEARED)
+	self.qx_tempo = QX_STALKER_MK2_TEMPO;
+	self.qx_jet_next = time + 0.5;
+	self.netname = "Jet Knight Stalker UNLEASHED";
+	if (kind == 2)
+	{
+		self.max_health = self.max_health * 2;	// (twice as hard to knock down)
+		self.health = self.max_health;
+		self.qx_basehp = self.health;
+		self.effects = self.effects | EF_BRIGHTFIELD;
+		self.qx_rogue_delta = 1;
+	}
+};
+
+// (QX_AIRun) your rocket coming at it, not yet in swatting reach: it jumps
+// it -- sideways and up, its jet lit, and the homing bends it back at you
+float() QX_StalkerDodge =
+{
+	local entity e;
+	local vector d;
+	local float side;
+
+	if (self.health <= 0 || self.qx_stalk_down || self.qx_charging || self.qx_stalk_beam)
+		return FALSE;
+	if (time < self.qx_stalk_dodge)
+		return FALSE;
+	e = findradius (self.origin, 900);
+	while (e)
+	{
+		if (e.classname == "missile")
+		if (e.owner.flags & FL_CLIENT)
+		{
+			d = self.origin - e.origin;
+			if (vlen (d) > QX_VORE_DEFLECT_RANGE + 40)	// (closer: it swats it)
+			if (normalize (e.velocity) * normalize (d) > 0.9)	// coming at it
+			{
+				self.qx_stalk_dodge = time + 0.8;
+				if (random () >= QX_STALKER_DODGE_CHANCE)
+					return FALSE;
+				if (e.owner.health > 0)
+				if (self.enemy != e.owner)
+				{
+					self.enemy = e.owner;
+					FoundTarget ();
+				}
+				QX_JetStart ();
+				makevectors (self.angles);
+				side = 1;
+				if (random () < 0.5)
+					side = -1;
+				self.velocity = self.velocity * 0.6 + v_right * side * 650 + '0 0 260';
+				sound (self, CHAN_BODY, "hknight/attack1.wav", 1, ATTN_NORM);
+				return TRUE;
+			}
+		}
+		e = e.chain;
+	}
+	return FALSE;
+};
+
+float() QX_RogueBigStalkers =
+{
+	local entity e;
+	local float n;
+
+	n = 0;
+	e = find (world, classname, "monster_knight");
+	while (e)
+	{
+		if (e.qx_stalk_mk2 == 2 && e.health > 0)
+			n = n + 1;
+		e = find (e, classname, "monster_knight");
+	}
+	e = find (world, classname, "qx_revive");
+	while (e)
+	{
+		if (e.qx_stalk_mk2 == 2)
+			n = n + 1;
+		e = find (e, classname, "qx_revive");
+	}
+	return n;
+};
+
+// past zero, LAP 3 on: the Cyber Delta's slot (every 30 s, 6 at most) and the
+// Stalkers' (every 2 s, 10 at most), all of them unleashed
+void(entity p) QX_RogueUnleashed =
+{
+	if (time > qx_rogue_delta_next)
+	{
+		qx_rogue_delta_next = time + QX_ROGUE_DELTA_EVERY;
+		if (QX_RogueBigStalkers () >= QX_UNLEASHED_BIG_MAX || QX_RogueStalkers () >= QX_UNLEASHED_MAX)
+			qx_rogue_delta_next = time + 5;
+		else
+		{
+			qx_stalk_mk2_call = 2;
+			if (QX_RogueStalkerIn (p))
+				QX_Center (p, "!!! THE STALKER -- UNLEASHED !!!\n\nknock it down, then the LEFT HAND", "", "", "");
+			else
+				qx_rogue_delta_next = time + 1;		// (no room: in a second)
+			qx_stalk_mk2_call = 0;
+		}
+	}
+	if (time > qx_rogue_jks_next)
+	{
+		qx_rogue_jks_next = time + QX_UNLEASHED_EVERY;
+		if (QX_RogueStalkers () < QX_UNLEASHED_MAX - 1)		// (room kept for a big one)
+		{
+			qx_stalk_mk2_call = 1;
+			QX_RogueStalkerIn (p);
+			qx_stalk_mk2_call = 0;
+		}
+	}
+};
+
+// ---------------------------------------------------------------- THE FINAL DUEL (LAP 3, past zero)
+// Man to man: the axe and the left hand only. Jet into a Stalker (a burst,
+// then straight at it) and it's down; the left hand ends it. QX_FINAL_COUNT
+// of them, QX_FINAL_AT_ONCE at most, the last one the big one. All down:
+// CLEARED -- no LAP 4. MEGA is unlocked, the TRUE JKS trophy, and the run ends.
+void(entity p) QX_RogueFinalStart =
+{
+	qx_rogue_final = 1;
+	qx_final_in = 0;
+	qx_final_down = 0;
+	qx_final_won = 0;
+	qx_rogue_jks_next = time + 6;
+	if (!p.qx_hasjet)
+		p.qx_hasjet = 1;		// (no jetpack: no duel -- here's one)
+	QX_RogueWeapons (p);		// (the axe, now)
+	QX_Center (p, "10:00\n\nTHE FINAL DUEL\n\nthe AXE and the LEFT HAND only\njet into them: they go down", "", "", "");
+	QX_Msg (p, "TURBO: THE FINAL DUEL -- axe and left hand. Jet into a Stalker to knock it down, the left hand ends it.\n", "", "", "");
+};
+
+// (every frame of the duel) your jet burst into a Stalker: down it goes
+void(entity p) QX_RogueFinalRam =
+{
+	local entity e;
+	local vector d;
+
+	if (p.qx_jet_ram < time || p.health <= 0)
+		return;
+	e = find (world, classname, "monster_knight");
+	while (e)
+	{
+		if (e.qx_stalker && e.health > 0 && !e.qx_stalk_down)
+		{
+			d = e.origin - p.origin;
+			if (vlen (d) < 90)
+			{
+				p.qx_jet_ram = 0;
+				sound (e, CHAN_WEAPON, "zombie/z_hit.wav", 1, ATTN_NORM);
+				particle (e.origin + '0 0 16', '0 0 0', 75, 60);
+				T_Damage (e, p, world, e.max_health * (QX_STALKER_DOWN + 0.05));	// (from the world: no Quad on it -- a knock, not a kill)
+				d = normalize (d);
+				p.velocity = d * -300 + '0 0 250';		// (and you bounce off)
+				if (e.qx_stalk_down > time)
+					QX_Center (p, "JET SLAM -- IT'S DOWN\n\nTHE LEFT HAND!", "", "", "");
+				return;
+			}
+		}
+		e = find (e, classname, "monster_knight");
+	}
+};
+
+void(entity p) QX_RogueFinal =
+{
+	local float kind;
+
+	if (qx_final_won)
+	{
+		if (time > qx_final_end)
+		{	// the run ends here, CLEARED (its card)
+			qx_rogue_final = 0;
+			qx_rogue_victory = 1;
+			p.qx_rb_lotus = 0;
+			p.qx_rb_ls_until = 0;
+			T_Damage (p, world, world, 50000);
+		}
+		return;
+	}
+	QX_RogueFinalRam (p);
+	if (qx_final_in >= QX_FINAL_COUNT)
+	if (QX_RogueFinalLeft () == 0)
+	{	// all sent in, none left (however they went): CLEARED
+		qx_final_down = QX_FINAL_COUNT - 1;
+		QX_RogueFinalKill (world);
+		return;
+	}
+	if (time < qx_rogue_jks_next)
+		return;
+	qx_rogue_jks_next = time + QX_UNLEASHED_EVERY;
+	if (qx_final_in >= QX_FINAL_COUNT)
+		return;
+	if (QX_RogueFinalLeft () >= QX_FINAL_AT_ONCE)
+		return;
+	kind = 1;
+	if (qx_final_in == QX_FINAL_COUNT - 1)
+		kind = 2;			// the last one: the big one
+	qx_stalk_mk2_call = kind;
+	if (QX_RogueStalkerIn (p))
+	{
+		qx_final_in = qx_final_in + 1;
+		if (kind == 2)
+			QX_Center (p, "!!! THE LAST STALKER !!!\n\nend it", "", "", "");
+	}
+	else
+		qx_rogue_jks_next = time + 1;
+	qx_stalk_mk2_call = 0;
+};
+
+// the duel's Stalkers about (and on their way through a slipgate)
+float() QX_RogueFinalLeft =
+{
+	local entity e;
+	local float n;
+
+	n = 0;
+	e = find (world, classname, "monster_knight");
+	while (e)
+	{
+		if (e.qx_final && e.health > 0)
+			n = n + 1;
+		e = find (e, classname, "monster_knight");
+	}
+	e = find (world, classname, "qx_revive");
+	while (e)
+	{
+		if (e.qx_stalker && e.qx_stalk_mk2)
+			n = n + 1;
+		e = find (e, classname, "qx_revive");
+	}
+	return n;
+};
+
+// (QX_TurboKill) a Stalker of the final duel ended
+void(entity targ) QX_RogueFinalKill =
+{
+	local entity p;
+
+	if (targ)
+		targ.qx_final = 0;
+	if (!qx_rogue_final || qx_final_won)
+		return;
+	p = QX_FindLivePlayer ();
+	qx_final_down = qx_final_down + 1;
+	if (qx_final_down < QX_FINAL_COUNT)
+	{
+		if (p)
+			QX_Center (p, "STALKER DOWN\n\n", ftos (qx_final_down), " / 5", "");
+		QX_MsgAll ("FINAL DUEL: Stalker down, ", ftos (qx_final_down), " of 5\n", "");
+		return;
+	}
+	// all of them: CLEARED
+	qx_final_won = 1;
+	qx_final_end = time + 6;
+	qx_turbo_score = qx_turbo_score + 50000;
+	sound (world, CHAN_AUTO, "qx/achieve.wav", 1, ATTN_NONE);
+	QX_CenterAll ("!!!!!!!!!!!!!!!!!!!!\n\nQ X   M E   T U R B O\n\nC L E A R E D\n\n", "the last Stalker is down\n\nMEGA is open", "\n\n!!!!!!!!!!!!!!!!!!!!", "");
+	QX_MsgAll ("TURBO: CLEARED -- the final duel won. MEGA unlocked.\n", "", "", "");
+	if (!cvar ("qx_cheated"))
+		cvar_set ("qx_me_mega", "1");		// MEGA unlocked (QX ME menu)
+	QX_Ach2 (QX_A2_TRUEJKS, "True JKS", "Win TURBO's final duel: the axe and the left hand");
+};
+
+// ---------------------------------------------------------------- the QUAD CHALLENGE
+// (the Quad for good is yours: a Quad picked up means nothing -- so it calls
+// a Stalker. Hold out QX_CHAL_TIME s and it leaves: a bonus (the menu). Knock
+// it down and end it with the left hand: a LOTUS, and the bonus as well.
+// Only before zero, one at a time.)
+void(entity p) QX_RogueChallenge =
+{
+	local float t;
+
+	if (qx_chal_until)
+		return;				// one at a time
+	t = time - qx_turbo_t0;			// (this lap's clock: the run's would be past zero for good from LAP 2)
+	if (t >= QX_ROGUE_END || qx_rogue_lapmenu)
+		return;				// (past zero: the Stalkers come anyway)
+	qx_stalk_chal_call = 1;
+	if (!QX_RogueStalkerIn (p))
+	{
+		qx_stalk_chal_call = 0;
+		return;				// (no room for one: no challenge)
+	}
+	qx_stalk_chal_call = 0;
+	qx_chal_until = time + QX_CHAL_TIME;
+	qx_chal_won = 0;
+	sound (world, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NONE);
+	QX_Center (p, "!!! QUAD CHALLENGE !!!\n\nhold out 20 seconds: a BONUS\nknock it down + the LEFT HAND: a LOTUS too", "", "", "");
+	QX_Msg (p, "QUAD CHALLENGE: a Stalker is coming for you\n", "", "", "");
+};
+
+// (QX_TurboKill) the challenger ended
+void(entity targ) QX_RogueChalDown =
+{
+	local entity p;
+
+	targ.qx_stalk_chal = 0;
+	p = QX_FindLivePlayer ();
+	if (!p || !qx_chal_until)
+		return;				// (a challenger left over from an earlier lap: nothing)
+	qx_chal_until = 0;
+	p.qx_rb_lotus = p.qx_rb_lotus + 1;
+	sound (p, CHAN_ITEM, "qx/achieve.wav", 1, ATTN_NONE);
+	QX_Msg (p, "QUAD CHALLENGE: the challenger is down -- LOTUS (survive once)\n", "", "", "");
+	if (cvar ("qx_bonus_pick") == 0)
+		QX_Center (p, "CHALLENGER DOWN\n\nLOTUS (survive once)\nand a BONUS", "", "", "");
+	QX_RogueOffer (p, "LOTUS + A BONUS");
+};
+
+// (every frame) held out: the challenger goes, the bonus comes
+void(entity p) QX_RogueChalThink =
+{
+	local entity e;
+
+	if (!qx_chal_until || time < qx_chal_until)
+		return;
+	if (qx_rogue_offer)
+		return;				// (a menu up already: after it)
+	qx_chal_until = 0;
+	e = find (world, classname, "monster_knight");
+	while (e)
+	{
+		if (e.qx_stalk_chal && e.health > 0)
+		{	// its time is up: back through the slipgate
+			spawn_tfog (e.origin);
+			e.qx_stalk_chal = 0;
+			e.qx_stalker = 0;
+			e.takedamage = DAMAGE_NO;
+			e.solid = SOLID_NOT;
+			e.flags = e.flags - (e.flags & FL_MONSTER);
+			e.model = string_null;
+			e.think = SUB_Remove;
+			e.nextthink = time + 0.1;
+		}
+		e = find (e, classname, "monster_knight");
+	}
+	sound (p, CHAN_ITEM, "qx/achieve.wav", 1, ATTN_NONE);
+	QX_Msg (p, "QUAD CHALLENGE: you held out\n", "", "", "");
+	if (cvar ("qx_bonus_pick") == 0)
+		QX_Center (p, "YOU HELD OUT\n\nthe challenger leaves\na BONUS", "", "", "");
+	QX_RogueOffer (p, "HELD OUT (THE CHALLENGE)");
+};
+
 void(entity p, float t) QX_RogueThink =
 {
 	QX_RogueWeapons (p);
@@ -900,6 +1274,7 @@ void(entity p, float t) QX_RogueThink =
 
 	if (qx_rogue_jks_wait)
 		QX_RogueStalkerTag ();
+	QX_RogueChalThink (p);
 
 	if (t < QX_ROGUE_END)
 	{
@@ -907,12 +1282,17 @@ void(entity p, float t) QX_RogueThink =
 		if (!qx_rogue_rushed)
 		{
 			qx_rogue_rushed = 1;
-			// Delta Team's song, and Delta Team drops in (no reason. they just do)
-			qx_maptrack = QX_ENDER_TRACK;		// track12, to the end of the run
-			QX_PlayTrack (qx_maptrack);
-			QX_DeltaArrive ();
 			sound (world, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NONE);
-			QX_Center (p, "!!! FINAL RUSH !!!\n\n!! DELTA TEAM !!\nno reason. they just showed up\n\nhold out till zero", "", "", "");
+			if (qx_rogue_lap >= 3)
+				QX_Center (p, "!!! FINAL RUSH !!!\n\nhold out till zero", "", "", "");	// (no Delta Team from LAP 3: the Stalkers' turn, at zero)
+			else
+			{
+				// Delta Team's song, and Delta Team drops in (no reason. they just do)
+				qx_maptrack = QX_ENDER_TRACK;		// track12, to the end of the run
+				QX_PlayTrack (qx_maptrack);
+				QX_DeltaArrive ();
+				QX_Center (p, "!!! FINAL RUSH !!!\n\n!! DELTA TEAM !!\nno reason. they just showed up\n\nhold out till zero", "", "", "");
+			}
 		}
 		if (t >= qx_rogue_next)
 		{
@@ -954,11 +1334,28 @@ void(entity p, float t) QX_RogueThink =
 		}
 		sound (world, CHAN_AUTO, "qx/achieve.wav", 1, ATTN_NONE);
 		QX_RogueWipe (p);			// the whole field in pieces, as in Vampire Survivors
-		QX_Center (p, "10:00\n\nRUN CLEARED\n\nthe CYBER DELTA is coming\nand more of them", "", "", "");
+		if (qx_rogue_lap >= 3)
+		{
+			qx_maptrack = QX_STALKER_TRACK;		// the Stalker's theme, to the end of the run
+			QX_PlayTrack (qx_maptrack);
+			QX_RogueFinalStart (p);
+		}
+		else
+			QX_Center (p, "10:00\n\nRUN CLEARED\n\nthe CYBER DELTA is coming\nand more of them", "", "", "");
 		QX_Msg (p, "TURBO: 10:00 survived. RUN CLEARED. Now see how long you last.\n", "", "", "");
 		qx_turbo_next = time + 5;		// (the horde stays away now: only Deltas and Stalkers)
 		qx_rogue_delta_next = time + 4;		// the first Cyber Delta, in a moment
 		qx_rogue_jks_next = time + 10;
+		return;
+	}
+	if (qx_rogue_final)
+	{	// LAP 3: the final duel
+		QX_RogueFinal (p);
+		return;
+	}
+	if (qx_rogue_lap >= 3)
+	{	// (a later lap, should there be one: the Stalker unleashed, no Cyber Deltas)
+		QX_RogueUnleashed (p);
 		return;
 	}
 	if (time > qx_rogue_delta_next)
@@ -975,4 +1372,145 @@ void(entity p, float t) QX_RogueThink =
 		if (QX_RogueStalkers () < QX_ROGUE_JKS_MAX)
 			QX_RogueStalkerIn (p);
 	}
+};
+
+// ---------------------------------------------------------------- impulse 163
+// every entity wearing progs/lavaball.mdl: who threw it, how it moves, what
+// it'll do next and when -- to find the ones hanging in the air for good
+void() QX_LavaReport =
+{
+	local entity e;
+	local float n;
+
+	n = 0;
+	e = nextent (world);
+	while (e)
+	{
+		if (e.model == "progs/lavaball.mdl")
+		{
+			n = n + 1;
+			sprint (self, "LAVA "); sprint (self, e.classname);
+			sprint (self, " at "); sprint (self, vtos (e.origin));
+			sprint (self, " by "); sprint (self, e.owner.classname);
+			if (e.owner.health <= 0) sprint (self, "(dead)");
+			sprint (self, " mt "); sprint (self, ftos (e.movetype));
+			sprint (self, " so "); sprint (self, ftos (e.solid));
+			if (e.flags & FL_ONGROUND) sprint (self, " ONGROUND");
+			sprint (self, " v "); sprint (self, ftos (vlen (e.velocity)));
+			sprint (self, "\n   think ");
+			if (e.think == HomeThink) sprint (self, "HomeThink");
+			else if (e.think == CyberLavaBurst) sprint (self, "CyberLavaBurst");
+			else if (e.think == CyberLavaBit) sprint (self, "CyberLavaBit");
+			else if (e.think == MGrenadeExplode) sprint (self, "MGrenadeExplode");
+			else if (e.think == QOgreGrenadeExplode2) sprint (self, "QOgreGrenadeExplode2");
+			else if (e.think == QOgreGrenadeExplode) sprint (self, "QOgreGrenadeExplode");
+			else if (e.think == QOgreNukeExplode) sprint (self, "QOgreNukeExplode");
+			else if (e.think == fire_fly) sprint (self, "fire_fly");
+			else if (e.think == SUB_Remove) sprint (self, "SUB_Remove");
+			else if (e.think == SUB_Null) sprint (self, "SUB_Null");
+			else if (!e.think) sprint (self, "NONE");
+			else sprint (self, "other");
+			sprint (self, " in "); sprint (self, ftos (e.nextthink - time));
+			if (e.nextthink <= 0) sprint (self, " (never)");
+			if (!e.touch) sprint (self, "  no touch");
+			sprint (self, "\n");
+		}
+		e = nextent (e);
+	}
+	sprint (self, "LAVA: "); sprint (self, ftos (n)); sprint (self, " on the map\n");
+};
+
+// ---------------------------------------------------------------- variant caps / the Stalker vs the Cyber Delta
+float(string c) QX_RogueCountClass =
+{
+	local entity e;
+	local float n;
+
+	n = 0;
+	e = find (world, classname, c);
+	while (e)
+	{
+		if (e.health > 0)
+			n = n + 1;
+		e = find (e, classname, c);
+	}
+	return n;
+};
+
+float(string m) QX_RogueCountModel =
+{
+	local entity e;
+	local float n;
+
+	n = 0;
+	e = nextent (world);
+	while (e)
+	{
+		if (e.flags & FL_MONSTER)
+		if (e.health > 0)
+		if (e.model == m)
+			n = n + 1;
+		e = nextent (e);
+	}
+	return n;
+};
+
+// (QX_AIRun, self = a Stalker) LAP 2 on: a Cyber Delta in sight within
+// 1500, and it goes for that instead of you (TRUE: it changed its mind)
+float() QX_StalkerHuntDelta =
+{
+	local entity e, best;
+	local float d, bestd;
+
+	if (!qx_rogue || qx_rogue_lap < 2)
+		return FALSE;
+	if (self.enemy.qx_rogue_delta && self.enemy.health > 0)
+		return FALSE;			// (at it already)
+	if (time < self.qx_stalk_hunt)
+		return FALSE;
+	self.qx_stalk_hunt = time + 1;
+	best = world;
+	bestd = 1500;
+	e = find (world, classname, "monster_cyber");
+	while (e)
+	{
+		if (e.qx_rogue_delta && e.health > 0)
+		{
+			d = vlen (e.origin - self.origin);
+			if (d < bestd)
+			if (visible (e))
+			{
+				best = e;
+				bestd = d;
+			}
+		}
+		e = find (e, classname, "monster_cyber");
+	}
+	if (!best)
+		return FALSE;
+	self.qx_stalk_beam = 0;
+	self.enemy = best;
+	self.goalentity = best;
+	return TRUE;
+};
+
+// ---------------------------------------------------------------- impulse 164
+// straight to the final duel: LAP 3, the Quad for good, 5 seconds to 10:00
+void() QX_FinalTest =
+{
+	if (!qx_rogue || !qx_turbo_t0 || qx_turbo_over || time < qx_turbo_t0)
+	{
+		sprint (self, "FINAL DUEL TEST: in a TURBO run only\n");
+		return;
+	}
+	qx_rogue_lap = 3;
+	qx_rogue_quad = 1;
+	qx_rogue_rushed = 1;			// (no FINAL RUSH banner)
+	qx_rogue_cleared = 0;
+	qx_rogue_final = 0;
+	qx_final_won = 0;
+	qx_rogue_next = QX_ROGUE_END + 9999;	// (no more bosses on the way)
+	qx_turbo_t0 = time - (QX_ROGUE_END - 5);
+	localcmd ("qx_cheat\n");
+	sprint (self, "FINAL DUEL TEST: LAP 3, 10:00 in 5 seconds (no record for this run)\n");
 };

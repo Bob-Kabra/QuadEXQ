@@ -431,6 +431,8 @@ void() QX_RunLoopTell;
 
 float() QX_RunLoop =
 {
+	if (qx_turbo)
+		return 1;		// (QX ME: no loops -- no Vengeance Lightning, no faster monsters, no loop score; TURBO has laps of its own)
 	if (cvar ("qx_run_loop") < 1)
 		return 1;
 	return cvar ("qx_run_loop");

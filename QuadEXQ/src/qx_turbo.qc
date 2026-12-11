@@ -40,8 +40,6 @@ void(entity targ) QX_RogueBossDown;
 void() QX_RogueDeltaDown;
 void(entity m) QX_RogueBodyGone;
 .float	qx_turbo_horde;		// one of the horde (QX_TurboSpawn)
-.float	qx_rogue_delta;		// (ROGUE) a Cyber Delta past zero (its kill: the lap menu)
-float	qx_rogue_lap;		// (ROGUE) the lap (1, 2, ...)
 float	qx_rogue_cashout;	// (ROGUE) you picked END THE RUN
 float	qx_rogue_cleared;	// (ROGUE) past 10:00
 float	qx_rogue_won;		// (ROGUE) weapon bosses down
@@ -297,6 +295,10 @@ void(entity targ) QX_TurboKill =
 		targ.qx_rogue_boss = 0;
 		QX_RogueBodyGone (targ);
 	}
+	if (qx_rogue && targ.qx_final)
+		QX_RogueFinalKill (targ);		// the final duel: one more down
+	if (qx_rogue && targ.qx_stalk_chal)
+		QX_RogueChalDown (targ);		// the Quad challenger, ended with the left hand: a LOTUS
 	if (qx_rogue && targ.qx_rogue_delta)
 	{	// a Cyber Delta down: lap 2? go on? or call it a run?
 		targ.qx_rogue_delta = 0;
@@ -434,6 +436,8 @@ void() QX_TurboThink =
 // who killed you (the run's log and card)
 string(entity p) QX_TurboKiller =
 {
+	if (qx_rogue_victory)
+		return "nobody. YOU WON";
 	if (qx_rogue_cashout)
 		return "your own choice";
 	if (p.qx_st_lastatk == p)
@@ -448,6 +452,8 @@ string() QX_TurboDeathLine =
 {
 	local float r;
 
+	if (qx_rogue_victory)
+		return "QX ME TURBO -- CLEARED!";
 	if (qx_rogue_cashout)
 	{	// (you picked END THE RUN)
 		r = floor (random () * 3);

@@ -752,6 +752,20 @@ void() HomeThink =
         	
 	turnrate= 0.05;
 	fluc=0.2;
+
+	// QuadEXQ: a homing ball that came to rest on something (a monster's head
+	// that's since gone) was flagged on the ground -- and a flying thing on the
+	// ground never moves again: it hung in the air for good, harmless (impulse
+	// 163 found Bane's lava so). Never on the ground; and gone after a while.
+	self.flags = self.flags - (self.flags & FL_ONGROUND);
+	if (!self.qx_home_die)
+		self.qx_home_die = time + 15;
+	if (time > self.qx_home_die)
+	{
+		particle (self.origin, '0 0 0', 75, 40);
+		remove (self);
+		return;
+	}
 	
 
 	olddir = normalize(self.velocity);
@@ -1364,7 +1378,8 @@ sound (self, CHAN_WEAPON, "weapons/bfly.wav", 1, ATTN_NORM);
 
 self.nextthink = time + 0.1;
 self.think = Plasma_Fly;
-self.effects = self.effects | EF_MUZZLEFLASH;
+if (self.classname == "b1")
+	self.effects = self.effects | EF_MUZZLEFLASH;	// (QuadEXQ: the BFG's ball still flashes; the plasma balls no longer -- see Launchlaser2)
 
 l_chain = spawn();
 l_chain.origin = self.origin;
@@ -1451,7 +1466,9 @@ void(vector org, vector vec, float spd) Launchlaser2 =
 	newmis.owner = self;
 	newmis.movetype = MOVETYPE_FLY;
 	newmis.solid = SOLID_BBOX;
-	newmis.effects = EF_DIMLIGHT;
+	// QuadEXQ: no light on the plasma ball (it was a dynamic light per ball, and
+	// a muzzle flash 10 times a second: dozens in the air pulled the frame rate down)
+	newmis.effects = 0;
 
 	setmodel (newmis, "progs/plusma.spr");
 	setsize (newmis, '0 0 0', '0 0 0');
@@ -2549,6 +2566,20 @@ void() ImpulseCommands =
 		QX_StalkerTest ();
 	if (self.impulse == 160)		// QuadEXQ: test QX ME -- the clock 2 minutes on (no record)
 		QX_TurboSkip ();
+	if (self.impulse == 164)		// QuadEXQ: test TURBO's final duel -- LAP 3, 5 seconds to 10:00 (no record)
+		QX_FinalTest ();
+	if (self.impulse == 163)		// QuadEXQ: every lava ball on the map, what it is and why it's there (the ones hanging in the air)
+		QX_LavaReport ();
+	if (self.impulse == 162)		// QuadEXQ: test the Ogre QUTF's NUKE (+ 30 cluster bombs) -- 400 ahead, in half a second (qx_hitchlog)
+	if (!deathmatch && !coop)
+		QX_NukeTest ();
+	if (self.impulse == 161)		// QuadEXQ: test the Stalker UNLEASHED (TURBO LAP 3's) -- a slipgate in front of you
+	if (!deathmatch && !coop)
+	{
+		qx_stalk_mk2_call = 2;
+		QX_StalkerTest ();
+		qx_stalk_mk2_call = 0;
+	}
 	if (self.impulse == 151)		// QuadEXQ: reset PlayerSkill
 	{
 		QX_SetSkill (QX_StartSkill ());

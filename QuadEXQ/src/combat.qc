@@ -188,6 +188,35 @@ void(entity targ, entity inflictor, entity attacker, float damage) T_Damage=
 	if (qx_rogue_bolt)
 		damage = targ.max_health * (QX_STALKER_DOWN + 0.05);
 
+// QuadEXQ: the abyss (a trigger_hurt of 1000 or more): whatever monster falls
+// in is gone, however tough -- the unleashed Stalker included (see below)
+	if (inflictor.classname == "trigger_hurt" && inflictor.dmg >= 1000)
+	if (targ.flags & FL_MONSTER)
+	{
+		damage = 999999;
+		targ.qx_stalk_mk2 = 0;
+		targ.qx_stalk_chal = 0;
+		targ.armorvalue = 0;
+	}
+
+// QuadEXQ: QX ME TURBO LAP 2 on -- the Stalker and the Cyber Delta at war:
+// a blow of the Stalker's (not the sting of its lightning) takes a quarter of it
+	if (attacker.qx_stalker)
+	if (targ.qx_rogue_delta)
+	if (qx_rogue_lap >= 2)
+	if (damage >= 5)
+		damage = targ.max_health * QX_STALKER_VS_DELTA;
+
+// QuadEXQ: QX ME TURBO LAP 3 -- the Stalker unleashed: a big hit knocks it
+// down, and nothing ends it but the Golden Left Hand while it's down there
+	if (targ.qx_stalk_mk2 || targ.qx_stalk_chal)
+	{
+		if (qx_stalk_fist && targ.qx_stalk_down > time && !targ.qx_stalk_feint && attacker.flags & FL_CLIENT)
+			damage = targ.max_health + 1;
+		else if (damage > targ.max_health * (QX_STALKER_DOWN + 0.05))
+			damage = targ.max_health * (QX_STALKER_DOWN + 0.05);
+	}
+
 // QuadEXQ: the Jet Knight Stalker's sword (or its jet charge) takes your Quad
 	if (attacker.qx_stalker)
 	if (inflictor == attacker)

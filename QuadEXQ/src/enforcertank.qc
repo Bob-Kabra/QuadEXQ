@@ -110,7 +110,7 @@ void(vector org, vector vec, float spd) Launchplasma =
 	newmis.owner = self;
 	newmis.movetype = MOVETYPE_FLY;
 	newmis.solid = SOLID_BBOX;
-	newmis.effects = EF_DIMLIGHT;
+	newmis.effects = 0;		// QuadEXQ: no light on the plasma ball (frame rate; see weapons.qc Launchlaser2)
 
 	setmodel (newmis, "progs/plusma.spr");
 	setsize (newmis, '0 0 0', '0 0 0');
@@ -139,7 +139,7 @@ void(vector org, vector vec, float spd) Launchenfplasma =
 	newmis.owner = self;
 	newmis.movetype = MOVETYPE_FLY;
 	newmis.solid = SOLID_BBOX;
-	newmis.effects = EF_DIMLIGHT;
+	newmis.effects = 0;		// QuadEXQ: no light on the plasma ball (frame rate; see weapons.qc Launchlaser2)
 
 	setmodel (newmis, "progs/plusma.spr");
 	setsize (newmis, '0 0 0', '0 0 0');

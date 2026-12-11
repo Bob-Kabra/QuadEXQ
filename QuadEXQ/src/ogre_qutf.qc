@@ -265,6 +265,32 @@ void() QOgreGrenadeExplode =
 	self.solid = SOLID_NOT;
 	s_explode1 ();
 };
+// QuadEXQ (impulse 162): the NUKE, 400 ahead of you (or short of the wall),
+// in half a second -- to see what it costs (qx_hitchlog)
+void() QX_NukeTest =
+{
+	local entity n;
+
+	if (!qx_turbo)
+	{	// (its models and sounds are only sure to be loaded on the TURBO map)
+		sprint (self, "NUKE TEST: TURBO only\n");
+		return;
+	}
+	makevectors (self.v_angle);
+	traceline (self.origin + '0 0 16', self.origin + '0 0 16' + v_forward * 400, TRUE, self);
+	n = spawn ();
+	n.owner = self;
+	n.movetype = MOVETYPE_NONE;
+	n.solid = SOLID_NOT;
+	n.classname = "qx_nuketest";
+	setmodel (n, "progs/tarbaby.mdl");
+	setsize (n, '0 0 0', '0 0 0');
+	setorigin (n, trace_endpos - v_forward * 16);
+	n.think = QOgreNukeExplode;
+	n.nextthink = time + 0.5;
+	sprint (self, "NUKE TEST\n");
+};
+
 void() QOgreGrenadeTouch =
 {
 	if (other == self.owner)
