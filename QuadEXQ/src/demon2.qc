@@ -132,6 +132,10 @@ local entity	head;
 		head = head.chain;
 	}
 	//dprint("chain ran out of entities?\n");
+	// QuadEXQ: nothing to jump to -- gone. It used to stay, idle, for good:
+	// every plasma ball in flight leaves one of these 5 times a second, and a
+	// long TURBO run piled them up to the edict limit (ED_Alloc: no free edicts)
+	remove (self);
 };
 
 void() Dshotex =
