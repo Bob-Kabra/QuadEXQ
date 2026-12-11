@@ -1530,6 +1530,7 @@ static const qx_ach_t qx_achs[] = {
 	{ "It's alright! No friendly fire!", "Hit Delta Team with the BFG 10 times", 1 },	// 262144
 	{ "Kill block!",			"Kill an Ogre with its own shot, swatted back", 0 },	// 524288
 	{ "Quad Done Quick",		"Set a map's fastest clear 100 times",		0 },	// 1048576
+	{ "True JKS",				"Win TURBO's final duel: the axe and the left hand", 1 },	// 2097152
 };
 #define QX_ACH_COUNT	((int)(sizeof(qx_achs) / sizeof(qx_achs[0])))
 #define QX_ACH_WORD		22		// entries in qx_ach; the rest are in qx_ach2 (a float holds 24 bits)

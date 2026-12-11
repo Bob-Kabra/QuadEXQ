@@ -1596,11 +1596,20 @@ void QX_Retro_Apply (float t)
 				px[0] = c[0]; px[1] = c[1]; px[2] = c[2];
 			}
 		} else {
-			int levels = (1 << bits) - 1, shift = 8 - bits;
+			// (a table per bit depth, not three divides a pixel: at a near full
+			// resolution that loop was most of a bullet-time frame)
+			static byte qx_rt_bits_lut[256];
+			static int qx_rt_bits_lut_bits = -1;
+			if (qx_rt_bits_lut_bits != bits) {
+				int levels = (1 << bits) - 1, shift = 8 - bits, v;
+				for (v = 0; v < 256; v++)
+					qx_rt_bits_lut[v] = (byte)((v >> shift) * 255 / levels);
+				qx_rt_bits_lut_bits = bits;
+			}
 			for (i = 0, px = qx_rt_buf; i < w * h; i++, px += 4) {
-				px[0] = (px[0] >> shift) * 255 / levels;
-				px[1] = (px[1] >> shift) * 255 / levels;
-				px[2] = (px[2] >> shift) * 255 / levels;
+				px[0] = qx_rt_bits_lut[px[0]];
+				px[1] = qx_rt_bits_lut[px[1]];
+				px[2] = qx_rt_bits_lut[px[2]];
 			}
 		}
 		QX_Retro_Texture (&qx_rt_dst, &qx_rt_dst_w, &qx_rt_dst_h, w, h, GL_NEAREST);
