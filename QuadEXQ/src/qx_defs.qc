@@ -501,6 +501,12 @@ float	qx_stalk_mk2_call;		// (QX_StalkerCall) the Stalker on its way comes unlea
 // only; jet into a Stalker to knock it down, the left hand ends it. Down
 // them all and the run is CLEARED (no LAP 4): MEGA unlocked, a trophy
 float	qx_rogue_final;			// the final duel is on
+// TURBO LAP 3 (not the final duel): EXQ's last arms -- the green phase bolts
+// (4), the chaingun with green tracers (5), the main rocket and 4 homing (7)
+float() QX_Lap3Arms =
+{
+	return (qx_rogue && qx_rogue_lap >= 3 && !qx_rogue_final);
+};
 float	qx_final_in;			// .. Stalkers sent in so far
 float	qx_final_down;			// .. and ended
 float	qx_final_won;			// .. all of them: CLEARED (the run ends at qx_final_end)
@@ -535,6 +541,7 @@ void(entity p) QX_RogueFinalStart;
 void() QX_FinalTest;			// (impulse 164)
 void(entity targ) QX_RogueFinalKill;
 void() QX_RogueFeudHit;
+void() QX_Lap3Test;		// (qx_rogue.qc, impulse 165)
 float() QX_RogueFinalLeft;
 float	QX_UNLEASHED_EVERY	= 6;	// (LAP 3 past zero) an unleashed Stalker this often ..
 float	QX_UNLEASHED_MAX	= 4;	// .. this many about at most (the big ones in a Cyber Delta's place included)

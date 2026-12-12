@@ -1570,6 +1570,26 @@ void() QX_FinalTest =
 	sprint (self, "FINAL DUEL TEST: LAP 3, 10:00 in 5 seconds (no record for this run)\n");
 };
 
+// (impulse 165) try TURBO LAP 3's arms (EXQ's last ones): LAP 3 now, the 4, 5 and 7
+// yours, ammo full (no record for this run)
+void() QX_Lap3Test =
+{
+	if (!qx_rogue || !qx_turbo_t0 || qx_turbo_over || time < qx_turbo_t0)
+	{
+		sprint (self, "LAP 3 ARMS TEST: in a TURBO run only\n");
+		return;
+	}
+	qx_rogue_lap = 3;
+	qx_rogue_wmask = qx_rogue_wmask | IT_NAILGUN | IT_SUPER_NAILGUN | IT_ROCKET_LAUNCHER;
+	self.items = self.items | IT_NAILGUN | IT_SUPER_NAILGUN | IT_ROCKET_LAUNCHER;
+	self.ammo_nails = 200;
+	self.ammo_rockets = 100;
+	self.ammo_cells = 100;
+	W_SetCurrentAmmo ();
+	localcmd ("qx_cheat\n");
+	sprint (self, "LAP 3 ARMS TEST: LAP 3, the 4, 5 and 7 yours (no record for this run)\n");
+};
+
 // (T_Damage) LAP 2 on: a Cyber Delta's rocket or ball hit a Stalker. Five
 // of those, and every Stalker turns on the Cyber Deltas
 void() QX_RogueFeudHit =

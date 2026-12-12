@@ -17,6 +17,8 @@ void() W_Precache =
 	precache_sound ("enforcer/enfire.wav");
 	precache_sound ("enforcer/enfstop.wav");
 	precache_model ("progs/v_cg.mdl");
+	precache_model ("progs/v_cgexq.mdl");	// QuadEXQ: TURBO LAP 3, EXQ's own chaingun (the pak's v_cg is QuadUTF's)
+	precache_model ("progs/memissil.mdl");	// QuadEXQ: TURBO LAP 3, the RL's homing rockets
 	precache_model ("progs/v_lg.mdl");
 	precache_model ("progs/g_gren.mdl");	// QuadEXQ: lightning grenade
 	precache_model ("progs/v_ion.mdl");
@@ -601,6 +603,8 @@ local float	calc;
 	tracer1.owner = self;
 	tracer1.movetype = MOVETYPE_FLYMISSILE;
 	tracer1.effects = EF_DIMLIGHT;
+	if (QX_Lap3Arms ())
+		tracer1.effects = 0;	// QuadEXQ: TURBO LAP 3, ten a second -- unlit (the lights made it lag)
 	tracer1.touch = Tracer_Remove;
 	tracer1.velocity = dir*2000;
 	tracer1.angles = vectoangles(tracer1.velocity);
@@ -833,7 +837,7 @@ void(float offset,float offsetx) W_FireRocket2 =
 	}
 	
 	
-    if(self.ammo_rockets > 2 && self.items & IT_LIGHTNING){ 
+    if(self.ammo_rockets > 2 && (self.items & IT_LIGHTNING || QX_Lap3Arms ())){ 
 	org = self.origin + self.mins + self.size*0.5 +  v_forward* 200;
 	self.currentammo = self.ammo_rockets = self.ammo_rockets - 0.25;
 // set missile speed
@@ -1323,7 +1327,17 @@ void(vector org, vector dir) launch_spike2 =
 	newmis.nextthink = time + 6;
 	
 	
-	if (self.items & IT_SUPER_SHOTGUN)
+	if (QX_Lap3Arms ())
+	{	// QuadEXQ: TURBO LAP 3 -- the green phase bolt, whatever you hold (unlit: the
+		// plasma's lights were what made it lag)
+		newmis.effects = 0;
+		setmodel (newmis, "progs/phase.mdl");
+		setsize (newmis, '0 0 0', '0 0 0');
+		setorigin (newmis, org);
+		newmis.classname = "pspike";
+		newmis.velocity = dir * QX_SNG_SPEED;	// (the fastest there is, as the SNG's: EXQ 1500)
+	}
+	else if (self.items & IT_SUPER_SHOTGUN)
 	{
 		if (self.items & IT_LIGHTNING)
 		{
@@ -1641,6 +1655,18 @@ void(float ox) W_FireSpikes =
 	}
 	dir = aim (self, 1000);
 	makevectors (self.v_angle);
+
+	if (QX_Lap3Arms ())
+	{	// QuadEXQ: TURBO LAP 3 -- EXQ's last nailgun: the green phase bolts (SSG + LG in EXQ)
+		sound (self, CHAN_WEAPON, "weapons/phase.wav", 1, ATTN_NORM);
+		self.currentammo = self.ammo_nails = self.ammo_nails - 1;
+		launch_spike2 (self.origin + '0 0 16' + v_right*ox, dir);
+		recoil = dir * 20;
+		self.velocity = self.velocity - recoil +'0 0 10';
+		self.avelocity = vectoangles (self.velocity);
+		self.punchangle_x = -2;
+		return;
+	}
 	
 if (FALSE){	// QuadEXQ: SSG/LG-owner nails removed
 	if (self.items & IT_SUPER_SHOTGUN)
@@ -1964,6 +1990,8 @@ void() W_SetCurrentAmmo =
 	{
 		self.currentammo = self.ammo_nails;
 		self.weaponmodel = "progs/v_nail2.mdl";	// QuadEXQ: classic SNG
+		if (QX_Lap3Arms ())
+			self.weaponmodel = "progs/v_cgexq.mdl";	// (TURBO LAP 3: EXQ's chaingun)
 		self.weaponframe = 0;
 		self.items = self.items | IT_NAILS;
 	}
@@ -2150,8 +2178,16 @@ void() W_Attack =
 	}
 	else if (self.weapon == IT_SUPER_NAILGUN)
 	{
+		if (QX_Lap3Arms ())
+		{	// QuadEXQ: TURBO LAP 3, EXQ's chaingun with the green tracers
+			player_atat1 ();
+			self.attack_finished = time + 1.0;	// (or every frame starts the spin-up over: it never fired)
+		}
+		else
+		{
 		player_snail1 ();		// QuadEXQ: classic SNG (was the chaingun)
 		self.attack_finished = time + 0.1;
+		}
 	}
 	else if (self.weapon == IT_GRENADE_LAUNCHER)
 	{
@@ -2168,7 +2204,7 @@ void() W_Attack =
 		//else 
 		self.attack_finished = time + 0.7;
 		
-		if(FALSE){	// QuadEXQ: LG-owner extra rockets removed
+		if (QX_Lap3Arms ()){	// QuadEXQ: LG-owner extra rockets removed -- back in TURBO LAP 3 (EXQ's: the main one and 4 homing)
 			W_FireRocket2(0,-0.6);
 			W_FireRocket2(-0.6,0);
 			W_FireRocket2(0.6,0);
@@ -2566,6 +2602,8 @@ void() ImpulseCommands =
 		QX_StalkerTest ();
 	if (self.impulse == 160)		// QuadEXQ: test QX ME -- the clock 2 minutes on (no record)
 		QX_TurboSkip ();
+	if (self.impulse == 165)		// QuadEXQ: test TURBO LAP 3's arms (EXQ's last ones) -- LAP 3, the 4, 5, 7 (no record)
+		QX_Lap3Test ();
 	if (self.impulse == 164)		// QuadEXQ: test TURBO's final duel -- LAP 3, 5 seconds to 10:00 (no record)
 		QX_FinalTest ();
 	if (self.impulse == 163)		// QuadEXQ: every lava ball on the map, what it is and why it's there (the ones hanging in the air)
