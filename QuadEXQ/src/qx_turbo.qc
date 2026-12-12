@@ -17,6 +17,7 @@ void(entity client, string s1, string s2, string s3, string s4, string s5, strin
 float	qx_turbo_t0;		// when the run (TURBO: this lap) started (0: not yet)
 float	qx_turbo_tbase;		// (TURBO) the run's time before this lap
 float	qx_turbo_next;		// the next time the horde comes in
+float	qx_turbo_made, qx_turbo_nospot;	// (the log, every 30 s) the horde: in, and turned back for want of a free spot
 float	qx_turbo_kills;
 float	qx_turbo_score;
 float	qx_turbo_over;		// the run is over (you died): its time
@@ -443,8 +444,12 @@ void() QX_TurboThink =
 		{
 			s = QX_TurboSpot (p);
 			if (!s)
+			{
+				qx_turbo_nospot = qx_turbo_nospot + 1;
 				break;
+			}
 			QX_TurboSpawn (s, p);
+			qx_turbo_made = qx_turbo_made + 1;
 			qx_turbo_alive = qx_turbo_alive + 1;
 			burst = burst - 1;
 		}
@@ -460,6 +465,20 @@ void() QX_TurboThink =
 		QX_TurboTime (p, t);
 		qx_sprint4 (p, "   kills ", ftos (qx_turbo_kills), "   score ", ftos (qx_turbo_score));
 		qx_sprint4 (p, "\n", "", "", "");
+		QX_LB ();		// (the log: how the horde is doing -- is it holding back?)
+		QX_LS ("    horde at ");
+		QX_LT (t);
+		QX_LS ("   alive ");
+		QX_LN (qx_turbo_alive);
+		QX_LS (" / ");
+		QX_LN (cap);
+		QX_LS ("   in 30 s: came in ");
+		QX_LN (qx_turbo_made);
+		QX_LS (", no free spot ");
+		QX_LN (qx_turbo_nospot);
+		QX_LE ();
+		qx_turbo_made = 0;
+		qx_turbo_nospot = 0;
 	}
 };
 
