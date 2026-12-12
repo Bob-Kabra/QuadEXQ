@@ -1,5 +1,5 @@
 ==============================================================================
-  QuadEXQ  v1.50
+  QuadEXQ  v1.60
   "The harder you fight, the slower the world gets.
    The better you play, the smarter they get."
 ==============================================================================
@@ -65,6 +65,11 @@ fork), which adds the HUD, music switching, checkpoints and more.
         music\track13.mp3       <- QX ME TURBO, lap 2 on (included)
         music\track14.mp3       <- QX ME TURBO's theme (included)
         music\track15.mp3       <- QX ME CLASSIC's theme (included)
+        music\track16.mp3       <- the Jet Knight Stalker's theme: TURBO's
+                                   final duel (included)
+        music\track17.mp3       <- "JKS March": the last Stalker
+                                   (included)
+        progs\v_cgexq.mdl       <- EXQ's chaingun (TURBO LAP 3, included)
         sound\player\taunt.wav  <- auto-melee shout (optional)
         demos\             <- your replays, fastest clears and ghosts
                               (QX.exe makes it)
@@ -113,7 +118,8 @@ fork), which adds the HUD, music switching, checkpoints and more.
 
   QX ME (QX Mega Edition) -- pick a mode:
 
-    TURBO     ten minutes to live; the bosses bring the weapons
+    TURBO     ten minutes to live; the bosses bring the weapons; three
+              laps, then the final duel
     MEGA      coming soon
     CLASSIC   the endless horde (v1.40's QX TURBO ME)
 
@@ -148,6 +154,35 @@ fork), which adds the HUD, music switching, checkpoints and more.
       - A Cyber Delta down: LAP 2 (the clock back to 10:00, your weapons
         gone, your bonuses and the Quad for good kept, PlayerSkill 100),
         KEEP GOING, or END THE RUN.
+      - QUAD CHALLENGE: with the Quad for good (and from LAP 2 on, always)
+        a Quad you pick up calls a Jet Knight Stalker in. Hold out 20
+        seconds for a bonus; put it down for a LOTUS (a killing blow
+        leaves you at 1, once).
+      - The horde's blood soaks away, the cluster bombs in the air are
+        capped, and one of the horde landing on another telefrags it.
+
+    LAP 2 (NON NOOB!)
+      - Clear the first lap once and TURBO asks: LAP 1 or LAP 2. Starting
+        on LAP 2: PlayerSkill 100, the Quad for good, five bonuses to pick
+        and a jetpack.
+      - The Cyber Deltas and the Stalkers both come for you -- till five
+        of the Delta's rockets land in Stalkers. "IT'S PAIN! CYBER DELTA
+        SHALL DIE!" -- and every Stalker turns on the Cyber Delta.
+
+    LAP 3
+      - The arms are EXQ's last ones: the nailgun fires green phase bolts,
+        the super nailgun is EXQ's chaingun, and every rocket comes with
+        four homing ones.
+      - Every monster you kill answers with a bolt of lightning that
+        strikes where you stood a moment ago: keep moving.
+      - No Delta Team at 9:30. The BFG yours, the Banes come thick.
+      - 10:00: THE FINAL DUEL. The axe, the left hand and a jetpack against
+        the Stalker unleashed -- it dodges your rockets, swats everything
+        back and fakes a fall. Ram one with the jetpack to knock it down,
+        then finish it with the left hand. Five of them; the last one
+        (with its own march) takes three jet slams and gets up three
+        times. Win, and you've won TURBO -- MEGA will be open for you
+        (when it comes), and the True JKS trophy is yours.
       - Your own blast throws you (rocket jumps) but doesn't hurt you.
         PlayerSkill is held at 50 (100 from lap 2).
       - The best score and the longest run: qx_me_turbo_best,
@@ -524,11 +559,13 @@ fork), which adds the HUD, music switching, checkpoints and more.
   Jetpack:
     Pick up the glowing backpack a jet knight drops to unlock it.
     Jump again in mid-air to fire a burst. Every jetpack you find is one
-    more stage, 6 in all:
+    more stage, 9 in all:
       1-3  one more burst per jump, up to 3 before you land -- at half
            power (yellow on the HUD)
       4-6  bursts 1, 2, 3 go up to full power (orange); full ones fire first
-    Picking one up at stage 6 gives +5 rockets. You keep the jetpack on
+      7-9  bursts 1, 2, 3 go red. No more power than orange -- just red
+    A Jet Knight Stalker's jetpack is three stages at once.
+    Picking one up at stage 9 gives +5 rockets. You keep the jetpack on
     later maps, and from one episode to the next. But lightning that hits
     you with no armor left fries a stage (at most one every 2 seconds).
     Dropped jetpacks vanish after 120 seconds.
@@ -749,6 +786,14 @@ fork), which adds the HUD, music switching, checkpoints and more.
                            you, and out it comes
   impulse 160              QX ME test: the clock 2 minutes on (that run
                            sets no record)
+  impulse 161              the Stalker unleashed (TURBO LAP 3's) out of a
+                           slipgate in front of you
+  impulse 162              the Ogre QUTF's NUKE, 400 ahead of you
+  impulse 163              every lava ball on the map, and why it's there
+  impulse 164              TURBO: the final duel in 5 seconds (LAP 3)
+  impulse 165              TURBO: LAP 3 now, with its 4, 5 and 7
+  impulse 166              TURBO: LAP 3 at 9:00 with the BFG -- the Banes
+                           (161-166 set no record for the run)
 
   QuadEXQ engine:
   scr_qxhud 0/1            show the HUD (default 1)
@@ -856,6 +901,37 @@ fork), which adds the HUD, music switching, checkpoints and more.
 ==============================================================================
  13. Version history
 ==============================================================================
+
+  v1.60
+    - QX ME TURBO LAP 3 and THE FINAL DUEL: EXQ's last arms on LAP 3
+      (green phase bolts, the chaingun, rockets with four homing ones),
+      the Banes thick once the BFG is yours, then at 10:00 the axe and
+      the left hand against five unleashed Stalkers -- jet into them to
+      knock them down. The last one has its own march (track17), takes
+      three jet slams and gets up three times. Win TURBO: MEGA unlocked
+      and the True JKS trophy. The Stalker's theme (track16). No LAP 4.
+    - LAP 2 (NON NOOB!): once the first lap is cleared, TURBO can start on
+      LAP 2 -- PlayerSkill 100, the Quad for good, five bonuses and a
+      jetpack.
+    - Vengeance Lightning from loop 2 (and TURBO LAP 3): every monster you
+      kill answers with a bolt where you stood.
+    - LAP 2: the Stalkers turn on the Cyber Delta once five of its rockets
+      land in them ("IT'S PAIN! CYBER DELTA SHALL DIE!").
+    - QUAD CHALLENGE: a Quad calls a Stalker in -- hold out 20 s for a
+      bonus, end it for a LOTUS (a killing blow leaves you at 1, once).
+    - The jetpack has 9 stages now (7-9 red on the HUD, no more power);
+      a Stalker's jetpack is three stages.
+    - The Quad's rush wears off: 400% when you take it, easing to 300% as
+      its last 30 s run out (the HUD gauge with it; the damage stays x4).
+    - QX ME: KILLED BY on the run's card.
+    - Fixes: the game no longer runs out of entities late in a long TURBO
+      run (BFG / plasma chains piled up); lava balls no longer hang in the
+      air; the Mega and Tank Enforcers die in the abyss and the lava (the
+      abyss kills any monster now); the horde no longer jams at its
+      spawn spots.
+    - Lag: the plasma balls cast no light, at most 32 cluster bomblets
+      fly at once, and the engine's bullet-time retro look is much
+      lighter.
 
   v1.50
     - QX ME TURBO: ten minutes to live, a boss every minute and each one a
