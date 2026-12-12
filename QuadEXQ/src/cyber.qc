@@ -458,7 +458,7 @@ void() CyberLavaBurst =
 	WriteCoord (MSG_BROADCAST, self.origin_y);
 	WriteCoord (MSG_BROADCAST, self.origin_z);
 	n = 0;
-	while (n < 5)
+	while (n < 5 && !QX_ClusterFull ())	// (QX_CLUSTER_CAP)
 	{
 		g = spawn ();
 		g.owner = self.owner;

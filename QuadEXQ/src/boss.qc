@@ -232,7 +232,7 @@ void() BossMissileTouch =
 	WriteCoord (MSG_BROADCAST, self.origin_z);
 
 	tmp = 0;
-	while (tmp < 3)
+	while (tmp < 3 && !QX_ClusterFull ())	// QuadEXQ: (QX_CLUSTER_CAP)
 	{
 		grenade = spawn();
 		grenade.owner = self.owner;

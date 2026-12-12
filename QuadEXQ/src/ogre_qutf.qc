@@ -197,7 +197,7 @@ void() QOgreNukeExplode =
 	WriteCoord (MSG_BROADCAST, self.origin_x);
 	WriteCoord (MSG_BROADCAST, self.origin_y);
 	WriteCoord (MSG_BROADCAST, self.origin_z);
-	while (tmp < 30)
+	while (tmp < 30 && !QX_ClusterFull ())	// QuadEXQ: (QX_CLUSTER_CAP)
 	{
 		grenade = spawn();
 		grenade.owner = self.owner;
@@ -238,7 +238,7 @@ void() QOgreGrenadeExplode =
 	WriteCoord (MSG_BROADCAST, self.origin_x);
 	WriteCoord (MSG_BROADCAST, self.origin_y);
 	WriteCoord (MSG_BROADCAST, self.origin_z);
-	while (tmp < 5)
+	while (tmp < 5 && !QX_ClusterFull ())	// QuadEXQ: (QX_CLUSTER_CAP)
 	{
 		grenade = spawn();
 		grenade.owner = self.owner;

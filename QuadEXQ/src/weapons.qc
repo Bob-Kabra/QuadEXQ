@@ -1086,7 +1086,7 @@ void() GrenadeExplode =
 	{
 		if(self.owner.weapon == IT_GRENADE_LAUNCHER)
 		{
-		while (tmp < QX_GL_CLUSTERS)	// QuadEXQ: was 30
+		while (tmp < QX_GL_CLUSTERS && !QX_ClusterFull ())	// QuadEXQ: was 30 (and QX_CLUSTER_CAP)
 		{
 			grenade = spawn();
 			grenade.owner = self.owner;

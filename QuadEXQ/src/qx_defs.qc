@@ -88,6 +88,24 @@ void() QX_LGPlasma;
 float	QX_RL_SPEED		= 1500;	// rocket speed (vanilla 1000; EXQ gave 1500 only with the GL)
 float	QX_RL_DIRECT		= 120;	// direct hit 120-140 + splash 120 (was 100-120)
 float	QX_LG_DAMAGE		= 30;	// per 0.1s -> 300 DPS (vanilla)
+float	QX_CLUSTER_CAP		= 32;	// bomblets ("cluster") in the air at once, at most: past it, a burst splits into fewer
+// (every cluster burst, each bomblet) the air full of them: no more
+float() QX_ClusterFull =
+{
+	local entity e;
+	local float n;
+
+	n = 0;
+	e = find (world, classname, "cluster");
+	while (e)
+	{
+		n = n + 1;
+		if (n >= QX_CLUSTER_CAP)
+			return TRUE;
+		e = find (e, classname, "cluster");
+	}
+	return FALSE;
+};
 float	QX_GL_CLUSTERS		= 6;	// cluster bomblets when you also own the RL (EXQ: 30)
 float	QX_GREN_CHAIN		= 80;	// grenade + Thunderbolt: first zap (was 370)
 float	QX_GREN_CHAIN_FALLOFF	= 20;	// lost per jump -> 80, 60, 40, 20 (was -5)
