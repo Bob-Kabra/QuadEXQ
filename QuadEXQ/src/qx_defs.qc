@@ -61,8 +61,10 @@ float	QX_ADREN_SHUB_MIN	= 100;	// Shub-Niggurath in sight: the gauge floor (100 
 float	QX_SLOW_START		= 1.5;	// adrenaline 150%: world starts to slow
 float	QX_SLOW_MIN		= 0.5;	// adrenaline 300%: world at half speed
 float	QX_QUAD_TIMESCALE	= 0.4;	// Quad Damage (400%): world speed
-float	QX_JET_MAX		= 6;	// jetpack stages (one per jetpack found): 1-3 add a half-power
-								// burst (yellow), 4-6 bring bursts 1-3 to full power (orange)
+float	QX_JET_MAX		= 9;	// jetpack stages (one per jetpack found): 1-3 add a half-power
+								// burst (yellow), 4-6 bring bursts 1-3 to full power (orange),
+								// 7-9 turn bursts 1-3 red (no more thrust: it's red, that's all)
+float	QX_JET_STALKER	= 3;	// a Stalker's jetpack: this many stages at once
 float	QX_JET_SLOTS	= 3;	// air-jump jet bursts per airtime, at most
 float	QX_JET_UP		= 300;	// upward kick per full-power burst (half power: half of it)
 float	qx_elec_hit;			// T_Damage: this hit is lightning (LightningDamage, the BFG's chain)

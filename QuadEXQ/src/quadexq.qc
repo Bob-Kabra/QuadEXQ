@@ -911,8 +911,18 @@ float(float stage) QX_JetBursts =
 
 float(float stage) QX_JetFull =
 {
+	if (stage > QX_JET_SLOTS * 2)
+		return QX_JET_SLOTS;
 	if (stage > QX_JET_SLOTS)
 		return stage - QX_JET_SLOTS;
+	return 0;
+};
+
+// stages 7-9: bursts 1-3 go red on the HUD (the same full power -- red, that's all)
+float(float stage) QX_JetRed =
+{
+	if (stage > QX_JET_SLOTS * 2)
+		return stage - QX_JET_SLOTS * 2;
 	return 0;
 };
 
@@ -930,7 +940,7 @@ void(entity p) QX_JetBreak =
 	if (p.qx_hasjet <= 0)
 		QX_Center (p, "JETPACK FRIED!\n\nlightning and no armor", "", "", "");
 	else
-		QX_Center (p, "JETPACK DAMAGED\n\nstage ", ftos (p.qx_hasjet), " / 6", "");
+		QX_Center (p, "JETPACK DAMAGED\n\nstage ", ftos (p.qx_hasjet), " / 9", "");
 };
 
 void() QX_AirJet =
@@ -1395,9 +1405,9 @@ void() QX_SendHUD =
 	}
 
 	v = 0;
-	if (self.qx_hasjet)				// bursts left + 16 x bursts + 256 x full-power ones (QuadEXQ engine HUD)
+	if (self.qx_hasjet)				// bursts left + 16 x bursts + 256 x full-power ones + 4096 x red ones (QuadEXQ engine HUD)
 		v = (QX_JetBursts (self.qx_hasjet) - self.qx_jets) + 16 * QX_JetBursts (self.qx_hasjet)
-			+ 256 * QX_JetFull (self.qx_hasjet);
+			+ 256 * QX_JetFull (self.qx_hasjet) + 4096 * QX_JetRed (self.qx_hasjet);
 	if (full || v != self.qx_hs_jets)
 	{
 		self.qx_hs_jets = v;
@@ -3651,6 +3661,8 @@ float(entity p) QX_ExitBlocked =
 
 void() QX_JetpackTouch =
 {
+	local float n, was;
+
 	if (other.classname != "player")
 		return;
 	if (other.health <= 0)
@@ -3666,23 +3678,30 @@ void() QX_JetpackTouch =
 			other.ammo_rockets = 100;
 		sprint (other, "You got 5 rockets\n");
 	}
-	else if (other.qx_hasjet >= QX_JET_SLOTS)
-	{	// a burst to full power
-		other.qx_hasjet = other.qx_hasjet + 1;
-		QX_Center (other, "JETPACK BOOST\n\nburst ", ftos (QX_JetFull (other.qx_hasjet)), " at full power", "");
-		sprint (other, "You got another Jetpack\n");
-	}
-	else if (other.qx_hasjet)
-	{	// one more burst per jump
-		other.qx_hasjet = other.qx_hasjet + 1;
-		QX_Center (other, "JETPACK UPGRADE\n\n", ftos (other.qx_hasjet), " bursts per jump", "");
-		sprint (other, "You got another Jetpack\n");
-	}
 	else
 	{
-		other.qx_hasjet = 1;
-		QX_Center (other, "JETPACK ACQUIRED\n\njump again in mid-air", "", "", "");
-		sprint (other, "You got the Jetpack\n");
+		n = self.count;			// (stages in it: a Stalker's, QX_JET_STALKER)
+		if (n < 1)
+			n = 1;
+		was = other.qx_hasjet;
+		other.qx_hasjet = other.qx_hasjet + n;
+		if (other.qx_hasjet > QX_JET_MAX)
+			other.qx_hasjet = QX_JET_MAX;
+		if (!was)
+		{
+			QX_Center (other, "JETPACK ACQUIRED\n\njump again in mid-air", "", "", "");
+			sprint (other, "You got the Jetpack\n");
+		}
+		else
+		{
+			if (other.qx_hasjet > QX_JET_SLOTS * 2)
+				QX_Center (other, "JETPACK RED-HOT\n\nstage ", ftos (other.qx_hasjet), " / 9 -- it's red now", "");
+			else if (other.qx_hasjet > QX_JET_SLOTS)
+				QX_Center (other, "JETPACK BOOST\n\n", ftos (QX_JetFull (other.qx_hasjet)), " bursts at full power", "");
+			else
+				QX_Center (other, "JETPACK UPGRADE\n\n", ftos (other.qx_hasjet), " bursts per jump", "");
+			sprint (other, "You got another Jetpack\n");
+		}
 	}
 	sound (other, CHAN_ITEM, "weapons/lock4.wav", 1, ATTN_NORM);
 	stuffcmd (other, "bf\n");
@@ -3707,6 +3726,9 @@ void(vector org) QX_DropJetpack =
 	setmodel (item, "progs/backpack.mdl");
 	setsize (item, '-16 -16 0', '16 16 56');
 	item.touch = QX_JetpackTouch;
+	item.count = 1;
+	if (self.qx_stalker)
+		item.count = QX_JET_STALKER;	// (a Stalker's: three stages at once -- QX_OnKilled, self = it)
 	item.nextthink = time + 120;
 	item.think = SUB_Remove;
 };
