@@ -55,6 +55,7 @@ void() QX_RogueWorld =
 	// PlayerSkill: a fixed 50 for the run. Yours (the cvar) is left as it is:
 	// QX_SetSkill and the sync in StartFrame don't write it in a TURBO run
 	qx_rogue_lap = 1;
+	qx_rogue_feud = 0;
 	qx_rogue_skill = QX_ROGUE_SKILL;
 	if (qx_rogue_from2)
 	{	// LAP 2 from the start: PlayerSkill 100, the Quad for good -- and nothing else
@@ -628,6 +629,7 @@ void(entity p) QX_RogueLapStart =
 	qx_turbo_t0 = time;
 	qx_turbo_next = time + 3;
 	qx_rogue_lap = qx_rogue_lap + 1;
+	qx_rogue_feud = 0;		// (a new lap: the Stalkers' grudge forgotten)
 
 	// the field clean, the schedule from the top
 	QX_RogueWipe (p);
@@ -1505,6 +1507,8 @@ float() QX_StalkerHuntDelta =
 
 	if (!qx_rogue || qx_rogue_lap < 2)
 		return FALSE;
+	if (qx_rogue_feud < QX_ROGUE_FEUD_HITS)
+		return FALSE;			// (no feud yet: you're the one it wants)
 	if (self.enemy.qx_rogue_delta && self.enemy.health > 0)
 		return FALSE;			// (at it already)
 	if (time < self.qx_stalk_hunt)
@@ -1554,4 +1558,25 @@ void() QX_FinalTest =
 	qx_turbo_t0 = time - (QX_ROGUE_END - 5);
 	localcmd ("qx_cheat\n");
 	sprint (self, "FINAL DUEL TEST: LAP 3, 10:00 in 5 seconds (no record for this run)\n");
+};
+
+// (T_Damage) LAP 2 on: a Cyber Delta's rocket or ball hit a Stalker. Five
+// of those, and every Stalker turns on the Cyber Deltas
+void() QX_RogueFeudHit =
+{
+	local entity e;
+
+	qx_rogue_feud = qx_rogue_feud + 1;
+	if (qx_rogue_feud < QX_ROGUE_FEUD_HITS)
+		return;
+	sound (world, CHAN_AUTO, "knight/sword2.wav", 1, ATTN_NONE);
+	QX_CenterHold ("IT'S PAIN!\n\n", "CYBER DELTA SHALL DIE!");	// (it stays up a while)
+	QX_MsgAll ("Stalker: It's pain! Cyber Delta shall die!\n", "", "", "");
+	e = find (world, classname, "monster_knight");
+	while (e)
+	{
+		if (e.qx_stalker)
+			e.qx_stalk_hunt = 0;	// (all of them, at once)
+		e = find (e, classname, "monster_knight");
+	}
 };

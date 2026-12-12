@@ -201,9 +201,17 @@ void(entity targ, entity inflictor, entity attacker, float damage) T_Damage=
 
 // QuadEXQ: QX ME TURBO LAP 2 on -- the Stalker and the Cyber Delta at war:
 // a blow of the Stalker's (not the sting of its lightning) takes a quarter of it
+// (only once the Cyber Delta's stray shots made the Stalkers turn on it)
+	if (targ.qx_stalker)
+	if (attacker.qx_rogue_delta)
+	if (inflictor != attacker)		// (a rocket or a ball, not the chaingun or the fist)
+	if (qx_rogue && qx_rogue_lap >= 2)
+	if (qx_rogue_feud < QX_ROGUE_FEUD_HITS)
+		QX_RogueFeudHit ();
 	if (attacker.qx_stalker)
 	if (targ.qx_rogue_delta)
 	if (qx_rogue_lap >= 2)
+	if (qx_rogue_feud >= QX_ROGUE_FEUD_HITS)
 	if (damage >= 5)
 		damage = targ.max_health * QX_STALKER_VS_DELTA;
 
@@ -367,7 +375,8 @@ void(entity targ, entity inflictor, entity attacker, float damage) T_Damage=
 	{
 	// get mad unless of the same class (except for soldiers)
 		if (self != attacker && attacker != self.enemy)
-		{
+		if (!(self.qx_stalker && attacker.qx_rogue_delta && qx_rogue_feud < QX_ROGUE_FEUD_HITS))
+		{	// (QuadEXQ: a Stalker shrugs off the Cyber Delta's shots -- until the feud)
 			if ( (self.classname != attacker.classname) 
 			|| (self.classname == "monster_army" ) )
 			{

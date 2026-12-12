@@ -501,6 +501,8 @@ float	QX_CENTER_HOLD		= 5;	// an important centerprint (QX_CenterHold) stays up 
 float	qx_cen_hold;			// ... till then nothing else gets the middle of the screen
 float	qx_cen_hold_next;		// ... (sent again every second, as the engine's own fades)
 string	qx_cen_hold_a, qx_cen_hold_b;	// ... what it says (constant strings only)
+float	QX_ROGUE_FEUD_HITS	= 5;	// (LAP 2 on) Cyber Delta shots into Stalkers before they all turn on it
+float	qx_rogue_feud;			// ... how many so far this lap
 float	qx_last_slam;			// (QX_RogueFinalRam) the third slam is landing: down it may go
 float	QX_FINAL_AT_ONCE	= 2;	// .. at most this many about at once
 .float	qx_final;			// a Stalker of the final duel
@@ -509,6 +511,7 @@ float	QX_A2_TRUEJKS		= 2097152;	// (qx_ach2) the trophy
 void(entity p) QX_RogueFinalStart;
 void() QX_FinalTest;			// (impulse 164)
 void(entity targ) QX_RogueFinalKill;
+void() QX_RogueFeudHit;
 float() QX_RogueFinalLeft;
 float	QX_UNLEASHED_EVERY	= 6;	// (LAP 3 past zero) an unleashed Stalker this often ..
 float	QX_UNLEASHED_MAX	= 4;	// .. this many about at most (the big ones in a Cyber Delta's place included)
