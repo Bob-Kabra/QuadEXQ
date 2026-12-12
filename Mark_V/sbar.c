@@ -1690,6 +1690,7 @@ Layout is a 320x200 canvas (CANVAS_QXHUD) sitting just above the status bar.
 #define QXC_SKILL_MAX	251
 #define QXC_JET			111		// yellow (a half-power burst)
 #define QXC_JET_FULL	234		// orange (a full-power burst)
+#define QXC_JET_RED		251		// red (a full-power burst at stages 7-9: the same, just red)
 
 static void QX_Bar (int x, int y, int w, int h, float frac, int color)
 {
@@ -1947,15 +1948,16 @@ void Sbar_DrawQuadEXQ (void)
 	if (flags & QX_F_HASJET)
 	{
 		// stat = bursts left + 16 x bursts owned + 256 x full-power ones (the
-		// first ones, used first); an older progs sends only the bursts left,
-		// out of 3. Used bursts go dark from the left.
-		int owned = (jets >> 4) & 15, left = jets & 15, full = jets >> 8, used;
+		// first ones, used first) + 4096 x red ones (stages 7-9: the same
+		// power, red); an older progs sends only the bursts left, out of 3.
+		// Used bursts go dark from the left.
+		int owned = (jets >> 4) & 15, left = jets & 15, full = (jets >> 8) & 15, red = (jets >> 12) & 15, used;
 		if (!owned)
-			owned = 3, left = jets & 15, full = 0;
+			owned = 3, left = jets & 15, full = 0, red = 0;
 		used = owned - left;
 		QX_StringAlt (x + 206, y - 2, "JET");
 		for (i = 0; i < owned && i < 8; i++)
-			Draw_Fill (x + 238 + i * 8, y - 1, 6, 6, i < used ? QXC_BAR_BG : i < full ? QXC_JET_FULL : QXC_JET, 1.0f);
+			Draw_Fill (x + 238 + i * 8, y - 1, 6, 6, i < used ? QXC_BAR_BG : i < red ? QXC_JET_RED : i < full ? QXC_JET_FULL : QXC_JET, 1.0f);
 	}
 
 	// ---- boss compass
