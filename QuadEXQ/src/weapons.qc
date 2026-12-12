@@ -2602,6 +2602,8 @@ void() ImpulseCommands =
 		QX_StalkerTest ();
 	if (self.impulse == 160)		// QuadEXQ: test QX ME -- the clock 2 minutes on (no record)
 		QX_TurboSkip ();
+	if (self.impulse == 166)		// QuadEXQ: test TURBO LAP 3 with the BFG yours -- the Banes come thick (no record)
+		QX_BaneTest ();
 	if (self.impulse == 165)		// QuadEXQ: test TURBO LAP 3's arms (EXQ's last ones) -- LAP 3, the 4, 5, 7 (no record)
 		QX_Lap3Test ();
 	if (self.impulse == 164)		// QuadEXQ: test TURBO's final duel -- LAP 3, 5 seconds to 10:00 (no record)

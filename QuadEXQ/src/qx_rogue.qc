@@ -19,7 +19,6 @@ weak ones first, everything by the end.
 float	qx_rogue_wmask;			// the weapons you've won (IT_ bits)
 float	qx_rogue_next;			// the next boss (run time, seconds)
 float	qx_rogue_wave;			// bosses come so far
-float	qx_rogue_bfg;			// the BFG fiend's down: the BFG and nothing else
 float	qx_rogue_delta_next;		// (past zero) the next Cyber Delta
 float	qx_rogue_jks_next;		// (past zero) the next Stalker
 float	QX_ROGUE_DELTA_EVERY	= 30;	// past zero: a Cyber Delta this often (6 at most) ...
@@ -1588,6 +1587,29 @@ void() QX_Lap3Test =
 	W_SetCurrentAmmo ();
 	localcmd ("qx_cheat\n");
 	sprint (self, "LAP 3 ARMS TEST: LAP 3, the 4, 5 and 7 yours (no record for this run)\n");
+};
+
+// (impulse 166) try TURBO LAP 3 with the BFG yours (the Banes come thick):
+// LAP 3 at 9:00, the BFG, no more bosses (no record for this run)
+void() QX_BaneTest =
+{
+	if (!qx_rogue || !qx_turbo_t0 || qx_turbo_over || time < qx_turbo_t0)
+	{
+		sprint (self, "BANE TEST: in a TURBO run only\n");
+		return;
+	}
+	qx_rogue_lap = 3;
+	qx_rogue_quad = 1;
+	qx_rogue_rushed = 1;			// (no FINAL RUSH banner)
+	qx_rogue_cleared = 0;
+	qx_rogue_final = 0;
+	qx_rogue_next = QX_ROGUE_END + 9999;	// (no more bosses on the way)
+	qx_turbo_t0 = time - (QX_ROGUE_END - 60);	// (9:00: a minute to the final duel)
+	qx_rogue_bfg = 1;
+	QX_EnderBFG (self);
+	stuffcmd (self, "bf\n");
+	localcmd ("qx_cheat\n");
+	sprint (self, "BANE TEST: LAP 3 at 9:00, the BFG yours -- the Banes come thick (no record for this run)\n");
 };
 
 // (T_Damage) LAP 2 on: a Cyber Delta's rocket or ball hit a Stalker. Five

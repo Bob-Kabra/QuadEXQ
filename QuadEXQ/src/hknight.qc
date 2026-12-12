@@ -802,7 +802,15 @@ void() monster_hell_knight =
 	precache_sound("lord/dtget.wav");
 	skillLevel = skill;	// QuadEXQ: EXQ skill = PlayerSkill / 32 (0..3), set at map load / after a death
 	spawncont = skillLevel * 0.25  + 0.75 * random();
-	if (qx_rogue)
+	if (QX_BaneTime ())
+	{	// QuadEXQ (TURBO LAP 3, the BFG yours): the Banes come thick
+		if (random () < QX_BFG_BANE_SHARE)
+			spawncont = 1.3;
+		if (spawncont > 1.22)
+		if (QX_RogueCountClass ("monster_bane") >= QX_BFG_BANE_CAP)
+			spawncont = 1.0;
+	}
+	else if (qx_rogue)
 	if (spawncont > 1.22)
 	if (QX_RogueCountClass ("monster_bane") >= QX_ROGUE_CAP_BANE)
 		spawncont = 1.0;	// QuadEXQ (TURBO): enough Banes about -- a Lord

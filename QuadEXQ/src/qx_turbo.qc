@@ -153,6 +153,9 @@ string(float t) QX_TurboPick =
 	local float r, n;
 
 	t = QX_RogueHordeT (t);		// (ROGUE: slower to get worse)
+	if (QX_BaneTime ())
+	if (random () < QX_BFG_BANE_KNIGHTS)
+		return "monster_hell_knight";	// (LAP 3, the BFG yours: the Banes come thick -- hknight.qc)
 	n = 3;					// dog, grunt, knight from the start
 	if (t > 30)  n = 4;		// + scrag
 	if (t > 45)  n = 5;		// + enforcer

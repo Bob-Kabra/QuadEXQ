@@ -542,6 +542,7 @@ void() QX_FinalTest;			// (impulse 164)
 void(entity targ) QX_RogueFinalKill;
 void() QX_RogueFeudHit;
 void() QX_Lap3Test;		// (qx_rogue.qc, impulse 165)
+void() QX_BaneTest;		// (qx_rogue.qc, impulse 166)
 float() QX_RogueFinalLeft;
 float	QX_UNLEASHED_EVERY	= 6;	// (LAP 3 past zero) an unleashed Stalker this often ..
 float	QX_UNLEASHED_MAX	= 4;	// .. this many about at most (the big ones in a Cyber Delta's place included)
@@ -571,6 +572,15 @@ void() QX_LavaReport;
 // Enforcer and every Death Knight into a Bane / Lord / Super -- only so many
 // of the big ones about at once; past that, one step down
 float	QX_ROGUE_CAP_BANE	= 2;	// Banes alive (past that: a Lord)
+float	QX_BFG_BANE_CAP		= 6;	// (LAP 3, the BFG yours) ... this many Banes alive instead
+float	QX_BFG_BANE_KNIGHTS	= 0.25;	// (LAP 3, the BFG yours) this share of the horde comes in as Death Knights
+float	QX_BFG_BANE_SHARE	= 0.7;	// (LAP 3, the BFG yours) ... and this share of those are Banes
+float	qx_rogue_bfg;			// the BFG fiend's down: the BFG and nothing else (qx_rogue.qc)
+// TURBO LAP 3 with the BFG yours: the Banes come thick
+float() QX_BaneTime =
+{
+	return (qx_rogue && qx_rogue_lap >= 3 && qx_rogue_bfg && !qx_rogue_final);
+};
 float	QX_ROGUE_CAP_ENF2	= 3;	// Tank + Mega Enforcers alive (past that: a plain Enforcer)
 float(string c) QX_RogueCountClass;
 float(string m) QX_RogueCountModel;
