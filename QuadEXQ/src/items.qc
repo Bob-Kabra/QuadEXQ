@@ -1169,8 +1169,8 @@ local float		best;
 	{
 		other.super_time = 1;
 		other.super_damage_finished = time + 30;
-		if (qx_rogue && qx_rogue_quad)
-			QX_RogueChallenge (other);	// QuadEXQ: the Quad for good is yours already -- this one calls a challenger
+		if (qx_rogue && (qx_rogue_quad || qx_rogue_lap >= 2))
+			QX_RogueChallenge (other);	// QuadEXQ: the Quad for good is yours already (or it's LAP 2 on) -- this one calls a challenger
 	}	
 
 	activator = other;
