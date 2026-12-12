@@ -56,6 +56,7 @@ void() QX_RogueWorld =
 	// QX_SetSkill and the sync in StartFrame don't write it in a TURBO run
 	qx_rogue_lap = 1;
 	qx_rogue_feud = 0;
+	qx_rogue_picks = 0;
 	qx_rogue_skill = QX_ROGUE_SKILL;
 	if (qx_rogue_from2)
 	{	// LAP 2 from the start: PlayerSkill 100, the Quad for good -- and nothing else
@@ -1305,6 +1306,15 @@ void(entity p, float t) QX_RogueThink =
 	QX_CenterHoldThink ();
 	if (qx_rogue_offer)
 		QX_RogueOfferThink (p);
+	else if (qx_rogue_picks > 0)
+	{	// (started on LAP 2: the bonuses to begin with, one menu after another)
+		qx_rogue_picks = qx_rogue_picks - 1;
+		if (qx_rogue_picks >= 4)		QX_RogueOffer (p, "STARTING BONUS 1 / 5");
+		else if (qx_rogue_picks == 3)	QX_RogueOffer (p, "STARTING BONUS 2 / 5");
+		else if (qx_rogue_picks == 2)	QX_RogueOffer (p, "STARTING BONUS 3 / 5");
+		else if (qx_rogue_picks == 1)	QX_RogueOffer (p, "STARTING BONUS 4 / 5");
+		else							QX_RogueOffer (p, "STARTING BONUS 5 / 5");
+	}
 	if (qx_turbo_t0 == time)
 		return;		// (a lap just began: t is the old lap's -- past zero, it cleared the new lap at once, and no horde came)
 	if (p.qx_rb_regen)

@@ -497,6 +497,9 @@ float	QX_LAST_TRACK		= 17;	// music/track17.mp3: the last Stalker's march
 .float	qx_last_rams;			// (the last Stalker) slams taken toward the next fall
 .float	qx_last_rises;			// .. times it got up from the left hand
 .float	qx_last_dodge;			// .. its next jet aside
+float	QX_ROGUE_FROM2_PICKS	= 5;	// TURBO started on LAP 2: this many bonus picks to begin with
+float	QX_ROGUE_FROM2_JET	= 3;	// ... and the jetpack at this stage at least
+float	qx_rogue_picks;			// bonus picks still due (one menu after another)
 float	QX_CENTER_HOLD		= 5;	// an important centerprint (QX_CenterHold) stays up this long
 float	qx_cen_hold;			// ... till then nothing else gets the middle of the screen
 float	qx_cen_hold_next;		// ... (sent again every second, as the engine's own fades)

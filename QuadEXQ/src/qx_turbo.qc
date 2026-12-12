@@ -328,7 +328,12 @@ void() QX_TurboThink =
 		QX_ArenaItems ();			// the pickups come back, as in deathmatch
 		QX_PlayTrack (qx_maptrack);		// each mode its own theme (CLASSIC track15, TURBO track14)
 		if (qx_rogue_from2)
-			QX_Center (p, "QX ME  TURBO  LAP 2\n\nPlayerSkill 100\nthe Quad for good\nand nothing else", "", "", "");
+		{
+			QX_Center (p, "QX ME  TURBO  LAP 2\n\nPlayerSkill 100\nthe Quad for good\n5 bonuses and a jetpack", "", "", "");
+			qx_rogue_picks = QX_ROGUE_FROM2_PICKS;		// (one menu after another, from the next frame)
+			if (p.qx_hasjet < QX_ROGUE_FROM2_JET)
+				p.qx_hasjet = QX_ROGUE_FROM2_JET;
+		}
 		else if (qx_rogue)
 			QX_Center (p, "QX ME  TURBO\n\na boss every 60 seconds\nkill it for a new weapon\n\nlast 10:00", "", "", "");
 		else
