@@ -497,6 +497,10 @@ float	QX_LAST_TRACK		= 17;	// music/track17.mp3: the last Stalker's march
 .float	qx_last_rams;			// (the last Stalker) slams taken toward the next fall
 .float	qx_last_rises;			// .. times it got up from the left hand
 .float	qx_last_dodge;			// .. its next jet aside
+float	QX_CENTER_HOLD		= 5;	// an important centerprint (QX_CenterHold) stays up this long
+float	qx_cen_hold;			// ... till then nothing else gets the middle of the screen
+float	qx_cen_hold_next;		// ... (sent again every second, as the engine's own fades)
+string	qx_cen_hold_a, qx_cen_hold_b;	// ... what it says (constant strings only)
 float	qx_last_slam;			// (QX_RogueFinalRam) the third slam is landing: down it may go
 float	QX_FINAL_AT_ONCE	= 2;	// .. at most this many about at once
 .float	qx_final;			// a Stalker of the final duel

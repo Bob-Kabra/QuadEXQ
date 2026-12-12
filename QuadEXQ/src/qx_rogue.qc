@@ -1300,6 +1300,7 @@ void(entity p) QX_RogueChalThink =
 void(entity p, float t) QX_RogueThink =
 {
 	QX_RogueWeapons (p);
+	QX_CenterHoldThink ();
 	if (qx_rogue_offer)
 		QX_RogueOfferThink (p);
 	if (qx_turbo_t0 == time)

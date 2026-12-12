@@ -36,8 +36,38 @@ void(entity e, string a, string b, string c, string d) QX_Center =
 {
 	if (qx_finale)
 		return;			// the end text is on screen (a centerprint would replace it)
+	if (time < qx_cen_hold)
+		return;			// an important one is up (QX_CenterHold): it stays
 	if (e.ishuman)
 		qx_cprint4 (e, a, b, c, d);
+};
+
+void(string a, string b, string c, string d) QX_CenterAll;
+
+// an important centerprint: up for QX_CENTER_HOLD seconds, the others kept
+// off it (a and b constant strings: they are sent again every second)
+void(string a, string b) QX_CenterHold =
+{
+	qx_cen_hold = 0;
+	QX_CenterAll (a, b, "", "");
+	qx_cen_hold_a = a;
+	qx_cen_hold_b = b;
+	qx_cen_hold = time + QX_CENTER_HOLD;
+	qx_cen_hold_next = time + 1;
+};
+
+// (every frame, QX_RogueThink) keep it up
+void() QX_CenterHoldThink =
+{
+	local float h;
+
+	if (time >= qx_cen_hold || time < qx_cen_hold_next)
+		return;
+	qx_cen_hold_next = time + 1;
+	h = qx_cen_hold;
+	qx_cen_hold = 0;
+	QX_CenterAll (qx_cen_hold_a, qx_cen_hold_b, "", "");
+	qx_cen_hold = h;
 };
 
 void(string a, string b, string c, string d) QX_MsgAll =
