@@ -222,8 +222,10 @@ entity(entity p) QX_TurboSpot =
 		ok = TRUE;
 		m = findradius (best.origin, 64);
 		while (m)
-		{
+		{	// (one of the horde there: it gets telefragged, QX_TurboSpawn. You,
+			// or a boss, a scout, a Stalker, a Delta: another spot)
 			if (m.solid == SOLID_SLIDEBOX || m.solid == SOLID_BBOX)
+			if (!(m.flags & FL_MONSTER) || !m.qx_turbo_horde || m.health <= 0)
 				ok = FALSE;
 			m = m.chain;
 		}
@@ -234,6 +236,28 @@ entity(entity p) QX_TurboSpot =
 };
 
 // one of the horde, in through a slipgate at spot s, straight for you
+// one of the horde just came in on top of others of the horde: they're
+// telefragged, as in deathmatch (only the horde's own: never you, never a
+// boss, a scout, a Stalker or a Delta -- QX_TurboSpot keeps clear of those)
+void(entity m) QX_TurboTelefrag =
+{
+	local entity e;
+
+	e = findradius (m.origin, 160);
+	while (e)
+	{
+		if (e != m)
+		if (e.flags & FL_MONSTER)
+		if (e.qx_turbo_horde)
+		if (e.health > 0)
+		if (e.absmin_x < m.absmax_x && e.absmax_x > m.absmin_x)
+		if (e.absmin_y < m.absmax_y && e.absmax_y > m.absmin_y)
+		if (e.absmin_z < m.absmax_z && e.absmax_z > m.absmin_z)
+			T_Damage (e, m, m, 50000);
+		e = e.chain;
+	}
+};
+
 void(entity s, entity p) QX_TurboSpawn =
 {
 	local entity m, oself;
@@ -259,6 +283,7 @@ void(entity s, entity p) QX_TurboSpawn =
 		return;
 	}
 	spawn_tfog (m.origin);
+	QX_TurboTelefrag (m);
 };
 
 // m:ss
